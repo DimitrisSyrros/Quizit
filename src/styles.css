@@ -1,0 +1,1261 @@
+/*
+ * Quizit: Style B, "Βραδιά τηλεπαιχνιδιού", in the landing poster's look. Always dark.
+ * Palette sampled from design/landing-clean.png:
+ *   night/teal   the poster's waves: page, panels, player 1
+ *   paper        the poster's cream sheet: anything selected or correct, with ink on top
+ *   orange       #FD550A primary actions (pill buttons), "vs", warnings
+ *   marigold     the sun rays over the Q: points, highlights, the rays motif
+ *   rust/amber   the poster's flames: player 2, the second category cover
+ * Flat print shapes + grain, no glass, no glow.
+ * Orange is only a background behind ink, or text on the dark background. Never orange text on paper.
+ */
+:root {
+  --night: #0c2424;
+  --teal: #14403c;
+  --teal-2: #286450;
+  --sea: #9cc9ba;
+  --line: #6f9a90; /* control borders: ≥ 3:1 on night */
+  --paper: #fbefd2;
+  --ink: #142828;
+  --ink-soft: #3c4c48;
+  --orange: #fd550a;
+  --orange-2: #ff7a2e;
+  --amber: #f39a2e;
+  --marigold: #ffb450;
+  --rust: #a4401a;
+  --brown: #5a2614;
+  --text: #fff4dc;
+  --muted: #bfd2c8;
+  --panel: rgba(0, 0, 0, 0.25);
+  --edge: var(--teal);
+
+  --radius: 22px;
+  --radius-sm: 16px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--night);
+  /* no double-tap-zoom delay on taps (matters on a timed question); :active gives feedback instead of the grey flash */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 600 17px/1.5 var(--font);
+  overflow-wrap: anywhere;
+}
+/* The poster's ribbons as flat shapes behind everything: teal wave top left, flame bottom right, plus print grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--grain),
+    radial-gradient(90vmax 50vmax at -25% -12%, rgb(20 64 60 / 0.8) 0 40%, transparent 40.3%),
+    radial-gradient(70vmax 38vmax at -32% -8%, rgb(40 100 80 / 0.55) 0 30%, transparent 30.3%),
+    radial-gradient(60vmax 32vmax at 130% 110%, rgb(164 64 26 / 0.55) 0 38%, transparent 38.3%),
+    radial-gradient(45vmax 24vmax at 126% 114%, rgb(243 154 46 / 0.5) 0 30%, transparent 30.3%),
+    var(--night);
+  background-blend-mode: overlay, normal, normal, normal, normal, normal;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Surfaces: dark panel (default) and paper (the poster sheet, ink on top) */
+.card {
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+}
+section.card {
+  padding: 20px;
+}
+.paper {
+  background: var(--grain-soft), var(--paper);
+  background-blend-mode: multiply, normal;
+  color: var(--ink);
+  border-radius: var(--radius);
+}
+.paper :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Type: heavy and italic like the wordmark and the landing tagline */
+h1,
+h2 {
+  margin: 0;
+  color: var(--paper);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 8vw, 2.6rem);
+}
+h2 {
+  font-size: 1.35rem;
+}
+.paper h2 {
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+/* Headings get focus programmatically on each screen (tabIndex=-1); they are not controls, so no ring. */
+h1[tabindex='-1']:focus,
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
+p {
+  margin: 0;
+}
+b,
+strong {
+  font-weight: 900;
+}
+
+/* The three sun rays over the poster's Q. Used sparingly: wordmark, selected opponent, points on reveal. */
+.rays {
+  position: absolute;
+  width: 46px;
+  height: 16px;
+  pointer-events: none;
+}
+.rays i {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--marigold);
+  transform-origin: 50% 100%;
+}
+.rays i:nth-child(1) {
+  left: 4px;
+  height: 10px;
+  rotate: -28deg;
+}
+.rays i:nth-child(2) {
+  left: 20px;
+  height: 14px;
+}
+.rays i:nth-child(3) {
+  left: 36px;
+  height: 10px;
+  rotate: 28deg;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hero h1 {
+  position: relative;
+  align-self: flex-start;
+  padding-top: 14px;
+}
+.hero .rays {
+  top: 0;
+  left: 6px;
+}
+.wordmark {
+  font-size: clamp(3rem, 14vw, 3.6rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+.dot {
+  color: var(--orange);
+}
+.lede {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.eyebrow {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.hint,
+.note {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--marigold);
+  font-weight: 800;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* Form: toggles and cards are native radios underneath */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--paper);
+}
+.choices {
+  clear: both;
+  display: grid;
+  gap: 6px;
+}
+.choice {
+  position: relative;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+  flex-wrap: wrap;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+/* the real radio covers the whole label: clickable, focusable, announced */
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+.choice:has(input:checked) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.seg {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.seg.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.seg.three .choice b {
+  font-size: 1.05rem;
+  line-height: 1.1;
+  overflow-wrap: normal;
+}
+
+/* Opponents: the hero of home. Cards in the poster's teal; the chosen one turns to paper and gets the rays. */
+.bots {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 12px;
+}
+.bot-card {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 1px;
+  min-height: 190px;
+  padding: 10px 6px 14px;
+  border-radius: var(--radius);
+  background: var(--teal);
+  border: 2px solid var(--teal-2);
+  color: var(--text);
+}
+.bot-card .av {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--ink);
+  background: var(--sea);
+  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+}
+.bot-card.l-medium .av {
+  background: var(--marigold);
+}
+.bot-card.l-hard .av {
+  background: var(--amber);
+  border-radius: 58% 42% 55% 45% / 45% 55% 45% 55%;
+}
+.bot-card b {
+  margin-top: 8px;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.bot-card small {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.bot-card .stars {
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: var(--marigold);
+}
+.bot-card .rays {
+  display: none;
+  top: -15px;
+  left: 50%;
+  translate: -50% 0;
+}
+.bot-card:has(input:checked) {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.bot-card:has(input:checked) small {
+  color: var(--ink-soft);
+}
+.bot-card:has(input:checked) .stars {
+  color: var(--rust);
+}
+.bot-card:has(input:checked) .rays {
+  display: block;
+}
+
+.field {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+}
+.field input {
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  min-height: 50px;
+  padding: 8px 16px;
+  width: 100%;
+}
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Buttons: orange pill = main action, paper outline = secondary, text button = rare actions */
+.btn {
+  font: inherit;
+  font-weight: 900;
+  font-size: 1rem;
+  min-height: 50px;
+  min-width: 44px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  align-self: flex-start;
+  transition: transform 0.12s ease;
+}
+.paper .btn {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn:active {
+  transform: translateY(2px);
+}
+@media (hover: hover) {
+  .btn:hover {
+    background: rgb(251 239 210 / 0.1);
+  }
+  .paper .btn:hover {
+    background: rgb(20 40 40 / 0.08);
+  }
+  .btn.primary:hover {
+    background: linear-gradient(180deg, #ff9450, var(--orange-2));
+  }
+}
+.btn.primary {
+  border: 0;
+  background: linear-gradient(180deg, var(--orange-2), var(--orange));
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--brown);
+}
+.btn.primary:active {
+  box-shadow: 0 2px 0 var(--brown);
+}
+a.btn {
+  justify-content: center;
+  text-decoration: none;
+}
+.btn.big {
+  min-height: 58px;
+  font-size: 1.15rem;
+}
+.btn.wide {
+  align-self: stretch;
+}
+.textbtn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+.paper .textbtn {
+  color: var(--ink-soft);
+}
+.confirm {
+  border: 2px dashed var(--orange);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-weight: 700;
+}
+
+/* Category pool: one row that opens in place */
+.pool-box {
+  border-radius: 18px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.pool-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  font-weight: 900;
+  cursor: pointer;
+  list-style: none;
+}
+.pool-box summary::-webkit-details-marker {
+  display: none;
+}
+.pool-box summary::after {
+  content: '▾';
+  color: var(--muted);
+  transition: rotate 0.15s ease;
+}
+.pool-box[open] summary::after {
+  rotate: 180deg;
+}
+.pool-box summary .tally {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 700;
+}
+.pool-box fieldset {
+  padding: 0 14px 16px;
+}
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice.check {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  text-align: left;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--teal);
+  color: var(--muted);
+  overflow-wrap: normal;
+}
+.tick {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 2px solid var(--line);
+}
+.choice.check:has(input:checked) {
+  background: var(--teal);
+  color: var(--text);
+  border-color: var(--teal-2);
+}
+.choice.check:has(input:checked) .tick {
+  background: var(--marigold);
+  border-color: var(--marigold);
+}
+.choice.check:has(input:checked) .tick::after {
+  content: '✓';
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.warn {
+  color: var(--orange-2);
+}
+
+.record {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+/* Category covers */
+.covers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.loading {
+  color: var(--muted);
+  font-weight: 800;
+}
+.or {
+  display: block;
+  text-align: center;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.cover-body {
+  position: relative;
+  overflow: hidden;
+  font: inherit;
+  width: 100%;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  text-align: left;
+  padding: 20px;
+  border-radius: 26px;
+  border: 0;
+  background-blend-mode: overlay, normal;
+  transition: transform 0.18s ease;
+}
+.tone-green .cover-body {
+  background: var(--grain), linear-gradient(160deg, var(--teal-2), var(--teal));
+  color: var(--text);
+}
+.tone-green .cover-meta {
+  color: #d7ece5;
+}
+.tone-orange .cover-body {
+  background: var(--grain), linear-gradient(160deg, var(--amber), var(--orange));
+  color: var(--ink);
+}
+.badges {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.badge {
+  font-size: 0.82rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.5);
+  color: #ffffff;
+}
+.badge.picked {
+  background: var(--paper);
+  color: var(--ink);
+}
+button.cover-body {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  button.cover-body:hover {
+    transform: translateY(-4px);
+  }
+}
+.cover.chosen .cover-body {
+  outline: 3px solid var(--paper);
+  outline-offset: 4px;
+}
+.cover-title {
+  position: relative;
+  font-size: 1.9rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.cover-meta {
+  position: relative;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+/* Question: countdown ring (paper, orange under 5 s), the screen's most dramatic element */
+.qtop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.qtop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.qmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--teal-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+.turn {
+  font-weight: 900;
+  color: var(--marigold);
+}
+.ring {
+  --p: 100;
+  width: 104px;
+  height: 104px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--paper) calc(var(--p) * 1%), rgb(255 255 255 / 0.12) 0);
+}
+.ring span {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: var(--night);
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.qtop.low .ring {
+  background: conic-gradient(var(--orange) calc(var(--p) * 1%), rgb(255 255 255 / 0.12) 0);
+}
+.timer-text {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.page {
+  padding: 22px 20px;
+}
+.page h1,
+.prompt {
+  font-size: clamp(1.45rem, 5.5vw, 1.8rem);
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+  text-wrap: balance;
+}
+.q-line {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--paper);
+  text-wrap: pretty;
+}
+.answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.answer {
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--text);
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 12px;
+  text-align: left;
+  border-radius: 30px;
+  transition: transform 0.12s ease;
+}
+button.answer {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  button.answer:hover {
+    background: var(--teal);
+    border-color: var(--sea);
+  }
+}
+button.answer:active {
+  transform: scale(0.98);
+}
+.key {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--marigold);
+  color: var(--marigold);
+  font-weight: 900;
+}
+/* Touch screens: the answers sit at the bottom, where thumbs reach; the question stays on top */
+@media (hover: none) and (pointer: coarse) {
+  .app[data-screen='question'] {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .screen.question {
+    min-height: calc(100vh - 48px);
+    min-height: calc(100dvh - 48px - env(safe-area-inset-bottom));
+  }
+  .screen.question .answers {
+    margin-top: auto;
+  }
+}
+/* Keys 1–4 only help with a keyboard: hide the tip on touch screens */
+.keys-hint {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keys-hint {
+    display: block;
+  }
+}
+.bot-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.bot-line.done {
+  color: var(--text);
+}
+.dots i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--orange);
+  animation: bounce 1s infinite alternate;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.bot-line.done .dots i {
+  animation: none;
+  background: var(--marigold);
+}
+@keyframes bounce {
+  to {
+    opacity: 0.25;
+    transform: translateY(-3px);
+  }
+}
+
+/* Reveal: the one orchestrated moment. The right answer turns to paper, the rays fan out, the points count up. */
+@property --n {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+.burst {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 18px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.burst .rays {
+  top: 0;
+  left: 24px;
+}
+.burst .rays i {
+  animation: ray 0.42s ease-out both;
+}
+.burst .pts {
+  font-size: 4.4rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  color: var(--marigold);
+  font-variant-numeric: tabular-nums;
+}
+/* The number is drawn by CSS so it can count; the real text stays in the DOM for tests and screen readers */
+.count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: count 0.42s ease-out both;
+}
+.count::before {
+  content: counter(n) / '';
+}
+.count.plus::before {
+  content: '+' counter(n) / '';
+}
+.burst .unit {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--paper);
+}
+.revealed .answer {
+  flex-wrap: wrap;
+}
+.revealed .is-correct {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  animation: pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.revealed .is-wrong {
+  border: 2px dashed var(--orange);
+  background: rgb(253 85 10 / 0.14);
+}
+.mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--teal-2);
+  font-weight: 900;
+}
+.is-correct .mark {
+  border-color: var(--ink);
+  background: var(--marigold);
+}
+.is-wrong .mark {
+  border-color: var(--orange);
+}
+.answer-text {
+  flex: 1 1 auto;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 0.8rem;
+  font-weight: 900;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+@keyframes count {
+  from {
+    --n: 0;
+  }
+}
+@keyframes ray {
+  from {
+    opacity: 0;
+    scale: 1 0.2;
+  }
+}
+@keyframes pop {
+  0% {
+    background: var(--panel);
+    color: var(--text);
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* "Άννα 34 vs Εστία 15": the poster's two sides, teal wave vs rust flame, with its star over the "vs" */
+.scoreline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.scoreline > p {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 18px 14px;
+  background: var(--teal-2);
+  color: var(--text);
+}
+.scoreline > p.r {
+  align-items: flex-end;
+  text-align: right;
+  background: var(--rust);
+}
+.scoreline small {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.scoreline b {
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.scoreline > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  color: var(--orange);
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+.scoreline > i::before {
+  content: '✦';
+  position: absolute;
+  top: -17px;
+  color: var(--marigold);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+.delta {
+  margin-top: 6px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 1px 9px;
+  border: 2px solid rgb(255 244 220 / 0.7);
+}
+.delta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+}
+.delta-time {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.delta.up {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  animation: rise 0.42s ease-out both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Tables */
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  /* body's overflow-wrap: anywhere split words mid-way ("Παίκτ|ης 1"); a table may scroll in its wrapper instead */
+  overflow-wrap: normal;
+}
+caption {
+  text-align: left;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--paper);
+  padding: 16px 16px 6px;
+}
+th,
+td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--teal);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  font-weight: 900;
+}
+tbody th {
+  font-weight: 600;
+}
+td {
+  white-space: nowrap;
+  font-weight: 800;
+}
+td.ok {
+  color: var(--marigold);
+}
+tfoot th,
+tfoot td {
+  font-weight: 900;
+}
+
+/* Final */
+.final-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+.score-card {
+  padding: 16px 18px;
+}
+.final-scores dt {
+  font-weight: 800;
+  color: var(--muted);
+}
+.score-card.lead dt {
+  color: var(--ink-soft);
+}
+.final-scores dd {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.handoff {
+  min-height: 75vh;
+  justify-content: center;
+}
+.handoff-card {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--grain), linear-gradient(160deg, var(--teal-2), var(--teal));
+  background-blend-mode: overlay, normal;
+  border: 0;
+}
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 20px 20px 40px;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Landing: full-screen poster. The frame keeps the poster's 3:4 shape so the
+   wordmark lands in the space under its Q; portrait crops the sides, landscape
+   shows the whole poster at full height over the stage. */
+.app[data-screen='landing'] {
+  max-width: none;
+  padding: 0;
+}
+.landing {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+.poster-frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  /* at most 20% wider than the screen, so portrait crops only a little at the sides */
+  width: max(100vw, min(75vh, 120vw));
+  width: max(100vw, min(75dvh, 120vw));
+  aspect-ratio: 3 / 4;
+  transform: translateX(-50%);
+  container-type: inline-size;
+}
+@media (min-aspect-ratio: 3/4) {
+  .poster-frame {
+    width: 75vh;
+    width: 75dvh;
+    box-shadow: 0 0 80px rgb(0 0 0 / 0.6);
+  }
+}
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* fade the bottom edge into the stage so it never ends in a hard line */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+.landing h1 {
+  position: absolute;
+  top: 27.5%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.landing .wordmark {
+  font-size: 10cqw;
+}
+.landing-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 120px max(18px, calc((100vw - 524px) / 2)) calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--night) 45%, rgb(12 36 36 / 0.85) 72%, rgb(12 36 36 / 0));
+}
+.tagline {
+  text-align: center;
+  font-size: clamp(1.45rem, 6.5vw, 1.9rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --panel: #0a1e1e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+  button.cover-body:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The landing poster's Q: ink ring and slanted tail on cream paper, with the three sun rays above.
+       Everything stays inside the maskable safe zone (radius 205 around the centre). -->
+  <rect width="512" height="512" rx="112" fill="#fbefd2"/>
+  <g stroke-linecap="round" stroke-width="24">
+    <line x1="190" y1="92" x2="210" y2="136" stroke="#fd550a"/>
+    <line x1="256" y1="76" x2="256" y2="124" stroke="#f39a2e"/>
+    <line x1="322" y1="92" x2="302" y2="136" stroke="#ffb450"/>
+  </g>
+  <circle cx="256" cy="286" r="110" fill="none" stroke="#142828" stroke-width="58"/>
+  <line x1="290" y1="316" x2="372" y2="402" stroke="#142828" stroke-width="58"/>
+</svg>

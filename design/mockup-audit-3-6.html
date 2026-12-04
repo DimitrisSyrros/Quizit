@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizit: mockup για τα σημεία 3–6 του design audit</title>
+<style>
+/* Tokens copied from src/styles.css */
+:root {
+  --orange: #fd550a; --orange-2: #ff8a3d; --green: #015d47; --green-2: #04805f; --lime: #e0f354;
+  --bg: #04130f; --ink: #f4f8ef; --muted: #b9cbc2; --dark-ink: #0b1f19;
+  --glass: rgba(255,255,255,.07); --glass-2: rgba(255,255,255,.12); --edge: rgba(255,255,255,.16);
+  --glow-lime: 0 0 26px rgba(224,243,84,.3); --glow-orange: 0 10px 30px rgba(253,85,10,.45);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #020a08; color: var(--ink); font: 600 17px/1.5 var(--font); }
+.board { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; padding: 32px 16px 64px; }
+.col { display: flex; flex-direction: column; gap: 12px; width: 390px; }
+.col > h2 { margin: 0; font-size: 1rem; color: var(--muted); font-weight: 800; }
+.col > p.why { margin: 0; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.phone {
+  position: relative; width: 390px; min-height: 844px; border-radius: 36px; overflow: hidden;
+  border: 1px solid var(--edge); isolation: isolate;
+  background:
+    radial-gradient(50rem 36rem at 0% 0%, rgba(1,93,71,.75), transparent 70%),
+    radial-gradient(26rem 22rem at 100% 0%, rgba(253,85,10,.32), transparent 70%),
+    radial-gradient(40rem 30rem at 50% 110%, rgba(224,243,84,.1), transparent 70%), var(--bg);
+}
+.scr { padding: 28px 18px 32px; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; color: var(--lime); font-weight: 900; letter-spacing: -.035em; line-height: 1.05;
+  text-shadow: 0 0 24px rgba(224,243,84,.3); font-size: 2.4rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .92rem; font-weight: 800; color: var(--muted); }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(160%); }
+.btn { font: inherit; font-weight: 900; min-height: 58px; font-size: 1.15rem; border-radius: 999px; border: 0;
+  background: linear-gradient(135deg, var(--orange-2), var(--orange)); color: var(--dark-ink);
+  box-shadow: var(--glow-orange), inset 0 1px 0 rgba(255,255,255,.35); width: 100%; cursor: pointer; }
+.textbtn { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-weight: 800;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 4px; align-self: flex-start; cursor: pointer; }
+.tag-new { display: inline-block; font-size: .72rem; font-weight: 900; color: var(--dark-ink); background: var(--lime);
+  border-radius: 999px; padding: 1px 8px; vertical-align: middle; margin-left: 6px; }
+
+/* ---------- Home (3 + 4) ---------- */
+.wm { font-size: 3rem; font-weight: 900; font-style: italic; letter-spacing: -.06em; line-height: .9; color: var(--ink); }
+.wm i { font-style: inherit; color: var(--orange); text-shadow: 0 0 22px rgba(253,85,10,.7); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid var(--edge); }
+.seg.three { grid-template-columns: repeat(3,1fr); }
+.seg span { min-height: 46px; display: grid; place-items: center; border-radius: 999px; font-weight: 800; text-align: center; line-height: 1.15; }
+.seg .on { background: var(--lime); color: var(--dark-ink); box-shadow: var(--glow-lime); }
+.label { font-weight: 900; font-size: 1.05rem; }
+.opps { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.opp {
+  position: relative; min-height: 200px; border-radius: 26px; padding: 14px 10px 14px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; text-align: center;
+  background: linear-gradient(160deg, var(--green-2), var(--green)); border: 1px solid var(--edge);
+}
+.opp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(140deg, rgba(255,255,255,.22), transparent 50%); pointer-events: none; }
+.opp .av { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin-bottom: auto; margin-top: 6px;
+  font-size: 2rem; font-weight: 900; color: var(--dark-ink); background: linear-gradient(135deg, var(--lime), #b9d22a);
+  box-shadow: 0 0 0 5px rgba(0,0,0,.18); }
+.opp b { font-size: 1.3rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
+.opp small { font-size: .85rem; font-weight: 800; color: #d7ece5; }
+.bars { display: flex; gap: 4px; margin-top: 6px; }
+.bars i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); }
+.bars i.f { background: var(--lime); }
+.opp.on { outline: 3px solid var(--lime); outline-offset: 3px; box-shadow: var(--glow-lime); }
+.opp.on .check { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--lime); color: var(--dark-ink); font-weight: 900; font-size: .9rem; z-index: 1; }
+.flat { border-radius: 18px; background: rgba(0,0,0,.22); border: 1px solid var(--edge); }
+.row-link { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 16px; font-weight: 800; }
+.row-link span.muted { font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
+.field div { min-height: 50px; display: flex; align-items: center; padding: 0 16px; border-radius: 16px; border: 2px solid rgba(224,243,84,.35); background: rgba(0,0,0,.25); color: var(--muted); font-weight: 700; }
+.fold { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--edge); display: flex; flex-direction: column; gap: 6px; }
+.fold h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: var(--ink); }
+.fold p { font-size: .95rem; color: var(--muted); }
+
+/* ---------- Reveal (5 + 6) ---------- */
+.hit { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pts { font-size: 4.4rem; font-weight: 900; letter-spacing: -.05em; line-height: .85; color: var(--lime); text-shadow: 0 0 30px rgba(224,243,84,.5); font-variant-numeric: tabular-nums; }
+.hit .unit { font-weight: 900; font-size: 1.2rem; }
+.hit small { color: var(--muted); font-weight: 800; }
+.score {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 14px 18px; border-radius: 24px;
+  background: linear-gradient(150deg, rgba(4,128,95,.85), rgba(1,93,71,.9)); border: 1px solid var(--edge);
+}
+.score .p { display: flex; flex-direction: column; }
+.score .p.r { align-items: flex-end; text-align: right; }
+.score .nm { font-weight: 800; color: #d7ece5; font-size: .95rem; }
+.score .tot { font-size: 2.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.score .d { font-size: .85rem; font-weight: 900; border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
+.score .d.up { background: var(--lime); color: var(--dark-ink); }
+.score .d.no { border: 2px solid rgba(255,255,255,.45); }
+.score .vs { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); font-weight: 900; font-style: italic; color: var(--orange); font-size: 1.2rem; text-shadow: 0 0 16px rgba(253,85,10,.5); }
+.q-small { font-weight: 800; font-size: 1.05rem; line-height: 1.3; color: var(--ink); padding: 0 4px; }
+.answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ans { min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 14px 8px 10px; border-radius: 28px;
+  background: var(--glass); border: 1px solid var(--edge); font-weight: 800; }
+.ans .mk { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--edge); font-weight: 900; }
+.ans .tx { flex: 1 1 auto; }
+.ans .tg { font-size: .78rem; font-weight: 900; border: 2px solid currentColor; border-radius: 999px; padding: 0 8px; }
+.ans.ok { background: var(--lime); border-color: var(--lime); color: var(--dark-ink); box-shadow: 0 0 30px rgba(224,243,84,.45); }
+.ans.ok .mk { border-color: var(--dark-ink); }
+
+/* The one orchestrated moment (6): pop the right answer, count the points */
+.play .ans.ok { animation: pop .42s cubic-bezier(.2,.9,.3,1.3) both; }
+.play .pts, .play .score .d.up { animation: rise .42s ease-out both; }
+@keyframes pop { 0% { background: var(--glass); color: var(--ink); box-shadow: none; transform: scale(1); }
+  60% { transform: scale(1.035); } 100% { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .play * { animation: none !important; } }
+
+.replay { align-self: flex-start; font: inherit; font-weight: 900; color: var(--lime); background: var(--glass); border: 2px solid var(--lime); border-radius: 999px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.notes { margin: 0; padding-left: 20px; color: var(--muted); font-size: .9rem; display: flex; flex-direction: column; gap: 4px; }
+.notes b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- ===== HOME ===== -->
+  <section class="col">
+    <h2>Αρχική: σημεία 3 και 4</h2>
+    <div class="phone"><div class="scr">
+      <div>
+        <div class="wm">Quizit<i>.</i></div>
+        <p class="muted" style="margin-top:8px;font-weight:700">Κουίζ γνώσεων ένας εναντίον ενός.</p>
+      </div>
+
+      <div class="seg"><span class="on">Με τον υπολογιστή</span><span>Με φίλο</span></div>
+
+      <p class="label">Αντίπαλος</p>
+      <div class="opps">
+        <div class="opp"><span class="av">Π</span><b>Πιπ</b><small>Εύκολο</small><span class="bars" aria-hidden="true"><i class="f"></i><i></i><i></i></span></div>
+        <div class="opp on"><span class="check" aria-hidden="true">✓</span><span class="av">Ε</span><b>Εστία</b><small>Μέτριο</small><span class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></span></div>
+        <div class="opp"><span class="av">Α</span><b>Αθηνά</b><small>Δύσκολο</small><span class="bars" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></span></div>
+      </div>
+
+      <p class="label">Χρόνος ανά ερώτηση (δευτερόλεπτα)</p>
+      <div class="seg three"><span class="on">18</span><span>36</span><span>Χωρίς όριο</span></div>
+
+      <div class="flat">
+        <div class="row-link"><span>Κατηγορίες</span><span class="muted">11 από 11 ▾</span></div>
+      </div>
+
+      <label class="field"><span>Το όνομά σου</span><div>Παίκτης 1</div></label>
+
+      <button class="btn">Έναρξη αγώνα</button>
+
+      <div class="fold">
+        <h3>Τα στατιστικά σου</h3>
+        <p>Εναντίον υπολογιστή: 3 νίκες, 2 ήττες, 0 ισοπαλίες. Με φίλο: 1 αγώνας.</p>
+        <p>80 από 1.100 ερωτήσεις έχουν παιχτεί</p>
+        <button class="textbtn">Επαναφορά ιστορικού ερωτήσεων</button>
+      </div>
+    </div></div>
+    <ul class="notes">
+      <li><b>3:</b> το «Έναρξη αγώνα» είναι πλέον πάνω από το πρώτο σημείο που χρειάζεται κύλιση (μετά από 6 μπλοκ, αντί για 6 κάρτες + 11 κουμπιά). Οι κατηγορίες είναι <code>&lt;details&gt;</code> και ανοίγουν στη θέση τους.</li>
+      <li><b>4:</b> οι αντίπαλοι μοιάζουν με τα εξώφυλλα κατηγοριών: πράσινο φόντο, avatar 72 px, μπάρα δυσκολίας (διακοσμητική· το επίπεδο υπάρχει και ως κείμενο). Παραμένουν native radio.</li>
+      <li>Οι ρυθμίσεις δεν είναι πια glass κάρτες· γυαλί έχουν μόνο τα εξώφυλλα. Η επαναφορά είναι ήσυχο κουμπί-κείμενο (σημείο 10).</li>
+      <li>Ο τρόπος «Με φίλο» βάζει δύο πεδία ονομάτων στη θέση των αντιπάλων.</li>
+    </ul>
+  </section>
+
+  <!-- ===== REVEAL ===== -->
+  <section class="col">
+    <h2>Αποκάλυψη: σημεία 5 και 6</h2>
+    <div class="phone"><div class="scr play" id="reveal">
+      <p class="eyebrow">Ερώτηση 1 από 4</p>
+      <h1>✓ Σωστό</h1>
+      <p class="hit"><span class="pts" data-to="20">+20</span><span class="unit">πόντοι</span><small>σε 0,4 δευτ.</small></p>
+
+      <div class="score">
+        <div class="p"><span class="nm">Παίκτης 1</span><span class="tot" data-to="20">20</span><span class="d up" style="align-self:flex-start">+20</span></div>
+        <span class="vs" aria-hidden="true">vs</span>
+        <div class="p r"><span class="nm">Εστία</span><span class="tot">0</span><span class="d no">✗ 0 σε 7,7 δευτ.</span></div>
+      </div>
+
+      <p class="q-small">Ποια χώρα κατέκτησε το Παγκόσμιο Κύπελλο του 2018;</p>
+      <ol class="answers">
+        <li class="ans ok"><span class="mk">✓</span><span class="tx">Γαλλία</span><span class="tg">Σωστή απάντηση</span><span class="tg">Η απάντησή σου</span></li>
+        <li class="ans"><span class="mk"></span><span class="tx">Βέλγιο</span></li>
+        <li class="ans"><span class="mk"></span><span class="tx">Κροατία</span></li>
+        <li class="ans"><span class="mk"></span><span class="tx">Αγγλία</span><span class="tg">Απάντηση: Εστία</span></li>
+      </ol>
+
+      <button class="btn" style="margin-top:4px">Επόμενη ερώτηση</button>
+    </div></div>
+    <button class="replay" id="replay">Ξανά η κίνηση</button>
+    <ul class="notes">
+      <li><b>5:</b> το σκορ ανεβαίνει αμέσως κάτω από το «+20», σε πράσινη κάρτα (περισσότερο brand πράσινο, σημείο 12), με τους πόντους αυτής της ερώτησης για κάθε παίκτη. Η πρόταση «Εστία: λάθος απάντηση σε 7,7 δευτ., 0 πόντοι» φεύγει.</li>
+      <li>Η ερώτηση γίνεται μικρή γραμμή αντί για δεύτερη μεγάλη κάρτα.</li>
+      <li><b>6:</b> μία κίνηση 420 ms: η σωστή απάντηση «σκάει» σε lime και οι πόντοι μετρούν από 0. Τίποτα άλλο δεν κινείται. Με reduced motion: καθόλου κίνηση. Το live region μένει όπως είναι.</li>
+      <li>Με φίλο: η κάρτα σκορ κρύβεται μέχρι το τέλος του γύρου (όπως τώρα).</li>
+    </ul>
+  </section>
+
+</div>
+<script>
+// Count-up for the mockup only (the app would do this in Reveal.tsx, skipped under reduced motion)
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+function play() {
+  const root = document.getElementById('reveal')
+  root.classList.remove('play'); void root.offsetWidth; root.classList.add('play')
+  if (reduce) return
+  root.querySelectorAll('[data-to]').forEach((el) => {
+    const to = +el.dataset.to, plus = el.textContent.startsWith('+'), t0 = performance.now()
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 420), v = Math.round(to * (1 - Math.pow(1 - k, 3)))
+      el.textContent = (plus ? '+' : '') + v
+      if (k < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+}
+document.getElementById('replay').addEventListener('click', play)
+play()
+</script>
+</body>
+</html>
