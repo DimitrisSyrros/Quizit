@@ -1,33 +1,37 @@
 /*
- * Quizit: Style B, "Βραδιά τηλεπαιχνιδιού", in the landing poster's look. Always dark.
- * Palette sampled from design/landing-clean.png:
- *   night/teal   the poster's waves: page, panels, player 1
- *   paper        the poster's cream sheet: anything selected or correct, with ink on top
- *   orange       #FD550A primary actions (pill buttons), "vs", warnings
- *   marigold     the sun rays over the Q: points, highlights, the rays motif
- *   rust/amber   the poster's flames: player 2, the second category cover
- * Flat print shapes + grain, no glass, no glow.
- * Orange is only a background behind ink, or text on the dark background. Never orange text on paper.
+ * Quizit: "Βραδιά τηλεπαιχνιδιού" on a blue stage. Always dark.
+ * Split-complementary palette around stage blue #0D62C5 (hue 212°): marigold and coral sit either side of
+ * its opposite. Reference: the "Quizit palette study: blue #0D62C5" design canvas.
+ *   stage/deep/night  shades of the blue: page, panels, depth (score "vs", ring track)
+ *   sky               tint of the blue: player 1, control borders
+ *   paper + ink       anything selected or correct
+ *   marigold          main actions (pill buttons), points, rays, category chips, "vs", last 5 s
+ *   coral             player 2, the second category cover, wrong answers, warnings
+ * Coral and marigold fills always carry ink. Marigold as small text on the stage uses --gold-text (4.5:1);
+ * coral is never text on blue.
  */
 :root {
-  --night: #0c2424;
-  --teal: #14403c;
-  --teal-2: #286450;
-  --sea: #9cc9ba;
-  --line: #6f9a90; /* control borders: ≥ 3:1 on night */
-  --paper: #fbefd2;
-  --ink: #142828;
-  --ink-soft: #3c4c48;
-  --orange: #fd550a;
-  --orange-2: #ff7a2e;
-  --amber: #f39a2e;
-  --marigold: #ffb450;
-  --rust: #a4401a;
-  --brown: #5a2614;
-  --text: #fff4dc;
-  --muted: #bfd2c8;
-  --panel: rgba(0, 0, 0, 0.25);
-  --edge: var(--teal);
+  --stage: #0d62c5;
+  --stage-2: #1a6fd0;
+  --deep: #083f82;
+  --night: #06244a;
+  --sky: #8cc8ff;
+  --line: #8cc8ff; /* control borders: 3.3:1 on stage */
+  --rule: rgb(140 200 255 / 0.35);
+  --paper: #fff6e3;
+  --ink: #0b2140;
+  --ink-soft: #2b4366;
+  --marigold: #ffc93c;
+  --marigold-2: #ffd45e;
+  --marigold-lip: #a97a10;
+  --gold-text: #ffe08a; /* marigold for small text on the stage blue: 4.6:1 */
+  --coral: #ff6a4d;
+  --right: #3dd68c; /* tap feedback: ink on it 8.6:1 */
+  --wrong: #ff5c6c; /* tap feedback: ink on it 5.4:1 */
+  --text: #fff6e3;
+  --muted: #e3eefc;
+  --panel: rgb(6 36 74 / 0.45);
+  --edge: var(--deep);
 
   --radius: 22px;
   --radius-sm: 16px;
@@ -44,7 +48,7 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--night);
+  background: var(--stage);
   /* no double-tap-zoom delay on taps (matters on a timed question); :active gives feedback instead of the grey flash */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -65,11 +69,11 @@ body::before {
   pointer-events: none;
   background:
     var(--grain),
-    radial-gradient(90vmax 50vmax at -25% -12%, rgb(20 64 60 / 0.8) 0 40%, transparent 40.3%),
-    radial-gradient(70vmax 38vmax at -32% -8%, rgb(40 100 80 / 0.55) 0 30%, transparent 30.3%),
-    radial-gradient(60vmax 32vmax at 130% 110%, rgb(164 64 26 / 0.55) 0 38%, transparent 38.3%),
-    radial-gradient(45vmax 24vmax at 126% 114%, rgb(243 154 46 / 0.5) 0 30%, transparent 30.3%),
-    var(--night);
+    radial-gradient(90vmax 50vmax at -25% -12%, rgb(8 63 130 / 0.7) 0 40%, transparent 40.3%),
+    radial-gradient(70vmax 38vmax at -32% -8%, rgb(6 36 74 / 0.45) 0 30%, transparent 30.3%),
+    radial-gradient(60vmax 32vmax at 130% 110%, rgb(8 63 130 / 0.6) 0 38%, transparent 38.3%),
+    radial-gradient(45vmax 24vmax at 126% 114%, rgb(6 36 74 / 0.5) 0 30%, transparent 30.3%),
+    var(--stage);
   background-blend-mode: overlay, normal, normal, normal, normal, normal;
 }
 
@@ -199,7 +203,7 @@ strong {
   line-height: 0.9;
 }
 .dot {
-  color: var(--orange);
+  color: var(--marigold);
 }
 .lede {
   font-size: 1.05rem;
@@ -219,7 +223,7 @@ strong {
 }
 
 a {
-  color: var(--marigold);
+  color: var(--gold-text);
   font-weight: 800;
   text-underline-offset: 4px;
   text-decoration-thickness: 2px;
@@ -321,8 +325,8 @@ legend {
   min-height: 190px;
   padding: 10px 6px 14px;
   border-radius: var(--radius);
-  background: var(--teal);
-  border: 2px solid var(--teal-2);
+  background: var(--deep);
+  border: 2px solid var(--sky);
   color: var(--text);
 }
 .bot-card .av {
@@ -336,14 +340,14 @@ legend {
   font-weight: 900;
   font-style: italic;
   color: var(--ink);
-  background: var(--sea);
+  background: var(--sky);
   border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
 }
 .bot-card.l-medium .av {
   background: var(--marigold);
 }
 .bot-card.l-hard .av {
-  background: var(--amber);
+  background: var(--coral);
   border-radius: 58% 42% 55% 45% / 45% 55% 45% 55%;
 }
 .bot-card b {
@@ -360,7 +364,7 @@ legend {
 .bot-card .stars {
   font-size: 0.8rem;
   letter-spacing: 2px;
-  color: var(--marigold);
+  color: var(--gold-text);
 }
 .bot-card .rays {
   display: none;
@@ -377,7 +381,7 @@ legend {
   color: var(--ink-soft);
 }
 .bot-card:has(input:checked) .stars {
-  color: var(--rust);
+  color: var(--ink);
 }
 .bot-card:has(input:checked) .rays {
   display: block;
@@ -434,20 +438,20 @@ legend {
     background: rgb(251 239 210 / 0.1);
   }
   .paper .btn:hover {
-    background: rgb(20 40 40 / 0.08);
+    background: rgb(11 33 64 / 0.08);
   }
   .btn.primary:hover {
-    background: linear-gradient(180deg, #ff9450, var(--orange-2));
+    background: linear-gradient(180deg, #ffde80, var(--marigold-2));
   }
 }
 .btn.primary {
   border: 0;
-  background: linear-gradient(180deg, var(--orange-2), var(--orange));
+  background: linear-gradient(180deg, var(--marigold-2), var(--marigold));
   color: var(--ink);
-  box-shadow: 0 4px 0 var(--brown);
+  box-shadow: 0 4px 0 var(--marigold-lip);
 }
 .btn.primary:active {
-  box-shadow: 0 2px 0 var(--brown);
+  box-shadow: 0 2px 0 var(--marigold-lip);
 }
 a.btn {
   justify-content: center;
@@ -478,7 +482,7 @@ a.btn {
   color: var(--ink-soft);
 }
 .confirm {
-  border: 2px dashed var(--orange);
+  border: 2px dashed var(--coral);
   border-radius: var(--radius-sm);
   padding: 16px;
   display: flex;
@@ -537,7 +541,7 @@ a.btn {
   text-align: left;
   border-radius: 16px;
   background: var(--panel);
-  border: 2px solid var(--teal);
+  border: 2px solid var(--deep);
   color: var(--muted);
   overflow-wrap: normal;
 }
@@ -551,9 +555,9 @@ a.btn {
   border: 2px solid var(--line);
 }
 .choice.check:has(input:checked) {
-  background: var(--teal);
+  background: var(--deep);
   color: var(--text);
-  border-color: var(--teal-2);
+  border-color: var(--sky);
 }
 .choice.check:has(input:checked) .tick {
   background: var(--marigold);
@@ -567,7 +571,7 @@ a.btn {
   line-height: 1;
 }
 .warn {
-  color: var(--orange-2);
+  color: var(--gold-text);
 }
 
 .record {
@@ -618,14 +622,14 @@ a.btn {
   transition: transform 0.18s ease;
 }
 .tone-green .cover-body {
-  background: var(--grain), linear-gradient(160deg, var(--teal-2), var(--teal));
+  background: var(--grain), linear-gradient(160deg, var(--stage-2), var(--deep));
   color: var(--text);
 }
 .tone-green .cover-meta {
-  color: #d7ece5;
+  color: var(--muted);
 }
 .tone-orange .cover-body {
-  background: var(--grain), linear-gradient(160deg, var(--amber), var(--orange));
+  background: var(--grain), linear-gradient(160deg, var(--marigold), var(--coral));
   color: var(--ink);
 }
 .badges {
@@ -697,14 +701,14 @@ button.cover-body {
 .chip {
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--teal-2);
-  color: var(--text);
+  background: var(--marigold);
+  color: var(--ink);
   font-size: 0.85rem;
   font-weight: 900;
 }
 .turn {
   font-weight: 900;
-  color: var(--marigold);
+  color: var(--gold-text);
 }
 .ring {
   --p: 100;
@@ -714,13 +718,13 @@ button.cover-body {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(var(--paper) calc(var(--p) * 1%), rgb(255 255 255 / 0.12) 0);
+  background: conic-gradient(var(--paper) calc(var(--p) * 1%), var(--night) 0);
 }
 .ring span {
   width: 86px;
   height: 86px;
   border-radius: 50%;
-  background: var(--night);
+  background: var(--deep);
   display: grid;
   place-items: center;
   font-size: 2.5rem;
@@ -730,7 +734,7 @@ button.cover-body {
   font-variant-numeric: tabular-nums;
 }
 .qtop.low .ring {
-  background: conic-gradient(var(--orange) calc(var(--p) * 1%), rgb(255 255 255 / 0.12) 0);
+  background: conic-gradient(var(--marigold) calc(var(--p) * 1%), var(--night) 0);
 }
 .timer-text {
   font-weight: 900;
@@ -782,10 +786,69 @@ button.cover-body {
 button.answer {
   cursor: pointer;
 }
+/* Tap feedback: the chosen answer shakes while a colour layer sweeps across the whole button
+   (border included), green or red; both start on the tap and take the same 0.25 s */
+.answer.picked {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  animation:
+    ink 0.25s ease-out both,
+    shake 0.25s ease-in-out;
+}
+.answer.picked::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--fill);
+  animation: fill 0.25s ease-out both;
+}
+.answer.ok {
+  --fill: var(--right);
+}
+.answer.wrong {
+  --fill: var(--wrong);
+}
+.answer.picked .key {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+@keyframes fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ink {
+  from {
+    color: var(--text);
+  }
+  40% {
+    color: var(--ink);
+  }
+}
+@keyframes shake {
+  20% {
+    translate: -6px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
 @media (hover: hover) {
   button.answer:hover {
-    background: var(--teal);
-    border-color: var(--sea);
+    background: var(--deep);
+    border-color: var(--paper);
   }
 }
 button.answer:active {
@@ -798,8 +861,8 @@ button.answer:active {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 2px solid var(--marigold);
-  color: var(--marigold);
+  border: 2px solid var(--gold-text);
+  color: var(--gold-text);
   font-weight: 900;
 }
 /* Touch screens: the answers sit at the bottom, where thumbs reach; the question stays on top */
@@ -840,7 +903,7 @@ button.answer:active {
   height: 7px;
   margin-right: 3px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--coral);
   animation: bounce 1s infinite alternate;
 }
 .dots i:nth-child(2) {
@@ -881,7 +944,7 @@ button.answer:active {
   left: 24px;
 }
 .burst .rays i {
-  animation: ray 0.42s ease-out both;
+  animation: ray 0.3s ease-out both;
 }
 .burst .pts {
   font-size: 4.4rem;
@@ -894,9 +957,10 @@ button.answer:active {
 }
 /* The number is drawn by CSS so it can count; the real text stays in the DOM for tests and screen readers */
 .count {
+  --to: 0; /* default; Reveal.tsx sets the real value inline, which wins */
   --n: var(--to);
   counter-reset: n var(--n);
-  animation: count 0.42s ease-out both;
+  animation: count 0.3s ease-out both;
 }
 .count::before {
   content: counter(n) / '';
@@ -913,14 +977,22 @@ button.answer:active {
   flex-wrap: wrap;
 }
 .revealed .is-correct {
-  background: var(--paper);
-  border-color: var(--paper);
+  background: var(--right);
+  border-color: var(--right);
   color: var(--ink);
-  animation: pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
+/* Tapped the right answer: it stays green from the question screen. Otherwise it turns green here. */
+.was-wrong .revealed .is-correct {
+  animation:
+    pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both,
+    turn-green 0.3s ease-out both;
+}
+/* The wrong answer tapped stays red from the question screen */
 .revealed .is-wrong {
-  border: 2px dashed var(--orange);
-  background: rgb(253 85 10 / 0.14);
+  background: var(--wrong);
+  border-color: var(--wrong);
+  color: var(--ink);
 }
 .mark {
   width: 34px;
@@ -929,15 +1001,26 @@ button.answer:active {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 2px solid var(--teal-2);
+  border: 2px solid var(--sky);
   font-weight: 900;
 }
+/* Marks and tags keep their own look on the green and red rows */
 .is-correct .mark {
   border-color: var(--ink);
   background: var(--marigold);
 }
 .is-wrong .mark {
-  border-color: var(--orange);
+  border-color: var(--coral);
+  background: var(--deep);
+  color: var(--text);
+}
+.is-correct .tag {
+  background: var(--paper);
+  color: var(--ink);
+}
+.is-wrong .tag {
+  background: var(--deep);
+  color: var(--text);
 }
 .answer-text {
   flex: 1 1 auto;
@@ -965,10 +1048,15 @@ button.answer:active {
     scale: 1 0.2;
   }
 }
+@keyframes turn-green {
+  from {
+    background: var(--panel);
+    border-color: var(--edge);
+    color: var(--text);
+  }
+}
 @keyframes pop {
   0% {
-    background: var(--panel);
-    color: var(--text);
     transform: scale(1);
   }
   60% {
@@ -992,13 +1080,13 @@ button.answer:active {
   flex-direction: column;
   align-items: flex-start;
   padding: 12px 18px 14px;
-  background: var(--teal-2);
-  color: var(--text);
+  background: var(--sky);
+  color: var(--ink);
 }
 .scoreline > p.r {
   align-items: flex-end;
   text-align: right;
-  background: var(--rust);
+  background: var(--coral);
 }
 .scoreline small {
   font-size: 0.95rem;
@@ -1021,7 +1109,7 @@ button.answer:active {
   display: grid;
   place-items: center;
   background: var(--night);
-  color: var(--orange);
+  color: var(--marigold);
   font-weight: 900;
   font-size: 1.05rem;
 }
@@ -1056,7 +1144,7 @@ button.answer:active {
   background: var(--paper);
   border-color: var(--paper);
   color: var(--ink);
-  animation: rise 0.42s ease-out both;
+  animation: rise 0.3s ease-out both;
 }
 @keyframes rise {
   from {
@@ -1088,7 +1176,7 @@ caption {
 th,
 td {
   padding: 12px 16px;
-  border-top: 1px solid var(--teal);
+  border-top: 1px solid var(--rule);
   text-align: left;
   vertical-align: top;
 }
@@ -1103,7 +1191,7 @@ td {
   font-weight: 800;
 }
 td.ok {
-  color: var(--marigold);
+  color: var(--gold-text);
 }
 tfoot th,
 tfoot td {
@@ -1145,7 +1233,7 @@ tfoot td {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: var(--grain), linear-gradient(160deg, var(--teal-2), var(--teal));
+  background: var(--grain), linear-gradient(160deg, var(--stage-2), var(--deep));
   background-blend-mode: overlay, normal;
   border: 0;
 }
@@ -1230,7 +1318,7 @@ tfoot td {
   align-items: center;
   gap: 12px;
   padding: 120px max(18px, calc((100vw - 524px) / 2)) calc(24px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--night) 45%, rgb(12 36 36 / 0.85) 72%, rgb(12 36 36 / 0));
+  background: linear-gradient(to top, var(--stage) 45%, rgb(13 98 197 / 0.85) 72%, rgb(13 98 197 / 0));
 }
 .tagline {
   text-align: center;
@@ -1244,7 +1332,7 @@ tfoot td {
 
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --panel: #0a1e1e;
+    --panel: #0a4a90;
   }
 }
 

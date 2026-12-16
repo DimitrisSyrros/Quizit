@@ -53,8 +53,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#0c2424',
-        theme_color: '#0c2424',
+        background_color: '#0d62c5',
+        theme_color: '#0d62c5',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

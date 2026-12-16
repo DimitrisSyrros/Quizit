@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { TimerSetting } from '../src/game/types'
+import { FEEDBACK_MS } from '../src/ui/timing'
 import { answerCorrect, BOTS, expectScreen, startMatch, t } from './helpers'
 
 async function toFirstQuestion(page: Page, timer: TimerSetting) {
@@ -46,6 +47,7 @@ test('untimed waits 2 minutes and scores +15', async ({ page }) => {
   await page.clock.runFor(120_000)
   await expectScreen(page, 'question')
   await answerCorrect(page)
+  await page.clock.runFor(FEEDBACK_MS) // the tapped answer's shake and fill run on the installed clock
   await expectScreen(page, 'reveal')
   await expect(page.getByTestId('my-points')).toContainText(t.youScored(15))
   const [head, tail] = t.announce(t.correct, '§', 15).split('§')

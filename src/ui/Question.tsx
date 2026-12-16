@@ -9,6 +9,7 @@ import {
 } from '../game'
 import { t } from '../strings'
 import { Heading } from './common'
+import { FEEDBACK_MS } from './timing'
 
 interface Props {
   bank: QuestionBank
@@ -44,12 +45,15 @@ function QMeta({ category, counter, turn }: Meta) {
 const Timer = memo(function Timer({
   limitMs,
   start,
+  stopped,
   onTimeout,
   announce,
   ...meta
 }: Meta & {
   limitMs: number
   start: number
+  /** An answer was tapped: freeze the clock during the feedback moment. */
+  stopped: boolean
   onTimeout: () => void
   announce: (msg: string) => void
 }) {
@@ -58,6 +62,7 @@ const Timer = memo(function Timer({
   const done = useRef(false)
 
   useEffect(() => {
+    if (stopped) return
     const id = setInterval(() => {
       const e = performance.now() - start
       if (!warned.current && limitMs - e <= 5000) {
@@ -73,7 +78,7 @@ const Timer = memo(function Timer({
       setElapsed(e)
     }, 100)
     return () => clearInterval(id)
-  }, [limitMs, start, onTimeout, announce])
+  }, [limitMs, start, stopped, onTimeout, announce])
 
   const left = Math.max(0, limitMs - elapsed)
   const secs = Math.ceil(left / 1000)
@@ -117,6 +122,8 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
   const limitMs = state.timer * 1000
   const [start] = useState(() => performance.now())
   const answeredRef = useRef(false)
+  /** The tapped answer, shown green or red while it shakes, before the reveal screen. */
+  const [picked, setPicked] = useState<{ pos: number; ok: boolean } | null>(null)
   const meta: Meta = {
     category,
     counter: t.questionOf(state.qIndex + 1, QUESTIONS_PER_ROUND),
@@ -128,10 +135,15 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
     (choice: number | null) => {
       if (answeredRef.current) return
       answeredRef.current = true
-      const ms = choice === null ? limitMs : Math.round(performance.now() - start)
-      onAnswer(choice, ms)
+      if (choice === null) {
+        onAnswer(null, limitMs)
+        return
+      }
+      const ms = Math.round(performance.now() - start)
+      setPicked({ pos: choice, ok: rq.order[choice] === 0 })
+      setTimeout(() => onAnswer(choice, ms), FEEDBACK_MS)
     },
-    [limitMs, onAnswer, start],
+    [limitMs, onAnswer, start, rq],
   )
   const onTimeout = useCallback(() => answer(null), [answer])
 
@@ -151,7 +163,7 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
   return (
     <main className="screen question">
       {state.timer !== 0 ? (
-        <Timer limitMs={limitMs} start={start} onTimeout={onTimeout} announce={announce} {...meta} />
+        <Timer limitMs={limitMs} start={start} stopped={picked !== null} onTimeout={onTimeout} announce={announce} {...meta} />
       ) : (
         <div className="qtop">
           <div className="ring" aria-hidden="true">
@@ -168,16 +180,20 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
       </div>
       {bot && <BotLine name={state.names[1]} ms={bot.ms} />}
       <ol className="answers">
-        {rq.order.map((orig, pos) => (
-          <li key={orig}>
-            <button type="button" className="card answer" onClick={() => answer(pos)}>
-              <span className="key" aria-hidden="true">
-                {pos + 1}
-              </span>
-              <span>{q.answers[orig]}</span>
-            </button>
-          </li>
-        ))}
+        {rq.order.map((orig, pos) => {
+          const mine = picked?.pos === pos
+          const state = mine ? (picked.ok ? ' picked ok' : ' picked wrong') : ''
+          return (
+            <li key={orig}>
+              <button type="button" className={`card answer${state}`} onClick={() => answer(pos)}>
+                <span className="key" aria-hidden="true">
+                  {mine ? (picked.ok ? '✓' : '✗') : pos + 1}
+                </span>
+                <span>{q.answers[orig]}</span>
+              </button>
+            </li>
+          )
+        })}
       </ol>
       <p className="hint keys-hint">{t.keysHint}</p>
     </main>
