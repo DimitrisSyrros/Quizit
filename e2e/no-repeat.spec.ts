@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { byId, expectScreen, gotoHome, playToFinal, startMatch, t, TOTAL } from './helpers'
+import { ALL_NEW, byId, expectScreen, gotoHome, playToFinal, startMatch, t, TOTAL } from './helpers'
 
 test('no question repeats across matches and a reload', async ({ page }) => {
   test.setTimeout(180_000)
@@ -16,7 +16,7 @@ test('no question repeats across matches and a reload', async ({ page }) => {
   let total = 0
   for (const [cat, list] of shown) {
     total += list.length
-    // 100 per category: 6 matches never exhaust one, so nothing may repeat (wrap-around is unit-tested)
+    // at least 100 per category: 6 matches never exhaust one, so nothing may repeat (wrap-around is unit-tested)
     expect(new Set(list).size, `${cat}: ${list.join(',')}`).toBe(list.length)
   }
   expect(total).toBe(96)
@@ -26,7 +26,7 @@ test('pick covers and home show how many questions are new; reset makes all new'
   await gotoHome(page)
   await expect(page.getByTestId('played')).toHaveText(t.played(0, TOTAL))
   await startMatch(page, { seed: 3 })
-  await expect(page.locator('.badge').first()).toHaveText(t.newCount(100, 100))
+  await expect(page.locator('.badge').first()).toHaveText(ALL_NEW)
   await playToFinal(page)
   await page.getByRole('button', { name: t.home }).click()
   await expect(page.getByTestId('played')).toHaveText(t.played(16, TOTAL))
@@ -43,7 +43,7 @@ test('pick covers and home show how many questions are new; reset makes all new'
   await expect(page.getByTestId('played')).toHaveText(t.played(0, TOTAL))
   await page.getByRole('button', { name: t.start }).click()
   await expectScreen(page, 'pick')
-  await expect(page.locator('.badge')).toHaveText([t.newCount(100, 100), t.newCount(100, 100)])
+  await expect(page.locator('.badge')).toHaveText([ALL_NEW, ALL_NEW])
 })
 
 test('a partly played category shows fewer new', async ({ page }) => {

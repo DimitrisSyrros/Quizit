@@ -24,6 +24,12 @@ export interface StartOpts {
 }
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** "N από N καινούριες" for any category's size: categories may differ in size. */
+export const ALL_NEW = new RegExp(
+  `^(${[...new Set(bank.categories.map((c) => bank.questions.filter((q) => q.category === c.id).length))]
+    .map((n) => esc(t.newCount(n, n)))
+    .join('|')})$`,
+)
 export const timerLabel = (tm: TimerSetting) => (tm === 18 ? t.timer18 : tm === 36 ? t.timer36 : t.timerNone)
 export const levelLabel = (l: Level) => t.levelLabel(t.levels[l], BOTS[l].name)
 /** "Παίξε <category>" on the bot's pick screen. */

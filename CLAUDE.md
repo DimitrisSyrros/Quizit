@@ -25,7 +25,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Vite + React 19 + TypeScript (`react-ts` template). One route, with screens driven by game state. Views: landing (no hash), `#play`, `#guidelines`.
 - `useReducer`. No UI kit, no state library. Plain CSS with custom properties.
 - `vite-plugin-pwa` (generateSW, autoUpdate): precache the shell and questions. The app must work offline.
-- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~65 KB gzip for 1,100 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
+- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~130 KB gzip for 2,200 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
 - System font stack (no web fonts), heavy weights for the bold look.
 - `localStorage` only for settings, names, stats and question history, always in try/catch. The game must run without it.
 - Tests: Vitest (game core), Playwright + `@axe-core/playwright` (e2e).
@@ -38,7 +38,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 
 ## Build order
 1. `src/game/`: pure TS reducer, scoring, mulberry32 seeded PRNG, bot, no-repeat question draw. Vitest tests green first.
-2. `src/data/questions.json`: 11 categories × 100 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`) are never reused.
+2. `src/data/questions.json`: 11 categories × 200 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`) are never reused.
 3. Screens: home, pick, handoff, question, reveal, round, final. Focus moves to each screen's h1.
 4. Bot "has answered" line, handoff card, hidden mid-round scores.
 5. Brand styling (see Style) + dark theme.
@@ -62,7 +62,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - History `{ [categoryId]: seenIds[] }` is stored per device in localStorage (try/catch, session-only fallback), shared by both players and by bot matches. Save it at each `PICK`.
 - Pure core: `START` takes `history`, and the state carries the updated history. The reducer never touches storage.
 - New IDs start unseen. Unknown IDs are dropped when the history loads.
-- UI: pick options show "95 of 100 new". Home shows "23 of 1100 questions played" and a "Reset question history" button with an in-page confirm (no `confirm()`).
+- UI: pick options show "195 of 200 new". Home shows "23 of 2200 questions played" and a "Reset question history" button with an in-page confirm (no `confirm()`).
 
 ## Simulated opponent
 | Level | Name | Base accuracy | Thinking time (18 s clock) |
@@ -119,16 +119,16 @@ The timer lives in the question component: `performance.now()`, ticks every 100 
 - `a11y.spec.ts`: axe has no violations on every screen in light and dark. One h1 per screen, targets ≥ 44 px.
 - `layout.spec.ts`: no horizontal scroll at 320 px on any screen. Reduced motion means 0 s transitions.
 - `pwa.spec.ts`: manifest valid, service worker registers, a full match plays offline after the first load.
-- `no-repeat.spec.ts`: across several matches and a reload, no question repeats (100 per category). Pass-and-play partners get the same 4. Reset makes all 1,100 new again.
+- `no-repeat.spec.ts`: across several matches and a reload, no question repeats (200 per category). Pass-and-play partners get the same 4. Reset makes all 2,200 new again.
 - `categories.spec.ts`: removed categories never come up, the pool can't drop below 8, the choice survives a reload, "select all" restores it.
 - `persist.spec.ts`: names, settings and stats survive a reload. The game runs when storage throws.
-- `game.test.ts` (Vitest): bot accuracy within 2 points over 20,000 draws per level, scoring formula, deterministic replay, out-of-turn actions ignored, question schema (100 per category), no repeat within a category's first full cycle over 80 matches. No-repeat draw: a 10-question fixture covers the refill seam, each cycle covers every question once before any repeats, and over 10,000 seeds each question is drawn first within ±10% of an even share.
+- `game.test.ts` (Vitest): bot accuracy within 2 points over 20,000 draws per level, scoring formula, deterministic replay, out-of-turn actions ignored, question schema (at least 100 per category), no repeat within a category's first full cycle over 200 matches. No-repeat draw: a 10-question fixture covers the refill seam, each cycle covers every question once before any repeats, and over 10,000 seeds each question is drawn first within ±10% of an even share.
 
 ## Done means
 - `npm test` and `npx playwright test` pass on all projects with no retries.
 - Lighthouse mobile perf ≥ 95, a11y = 100, installable PWA.
 - A full match works offline, by keyboard only and with a screen reader.
-- Every question is fact-checked with exactly one right answer.
+- Every question is fact-checked with exactly one right answer. New questions avoid facts likely to change, or anchor them to a year.
 - No question repeats on a device until its whole category has been shown.
 
 After v1: English language pack, question editor, online play via Firebase or Supabase using the same actions.

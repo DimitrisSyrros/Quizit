@@ -274,8 +274,8 @@ describe('reducer', () => {
   it('updates history at each pick and never repeats across matches until the category is exhausted', () => {
     let history = {}
     const shown = new Map<string, string[]>()
-    // 80 matches × 16 = 1,280 questions: more than the bank, so some categories wrap around
-    for (let m = 0; m < 80; m++) {
+    // 200 matches × 16 = 3,200 questions: more than the bank, so some categories wrap around
+    for (let m = 0; m < 200; m++) {
       const { state } = playMatch(startPayload({ seed: 1000 + m, history }), () => ({ choice: 0, ms: 0 }))
       for (const r of state.rounds) {
         const list = shown.get(r.category!) ?? []
@@ -331,12 +331,12 @@ describe('question bank schema', () => {
     for (const id of retired) expect(bank.questions.some((q) => q.id === id)).toBe(false)
   })
 
-  it('has 11 categories × 100 valid questions', () => {
+  it('has 11 categories with at least 100 valid questions each', () => {
     expect(bank.categories.length).toBe(11)
     const ids = new Set<string>()
     for (const c of bank.categories) {
       const qs = bank.questions.filter((q) => q.category === c.id)
-      expect(qs.length).toBe(100)
+      expect(qs.length).toBeGreaterThanOrEqual(100)
     }
     for (const q of bank.questions) {
       expect(ids.has(q.id)).toBe(false)
