@@ -16,7 +16,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - One motif: the three sun rays over the poster's Q (`<Rays />`), only on the home wordmark, the selected opponent and the points on reveal.
 - Bold typography: system font stack, weight 900, italic headings like the wordmark and tagline; marigold dot on the wordmark.
 - Components: segmented toggles (selected = paper) and opponent cards (deep blue; selected = paper + rays) are native radios (input covers the label, opacity 0); categories sit in one collapsed `<details>` row on home; countdown ring (104 px, conic-gradient, paper, marigold under 5 s) beside a category chip, "Ερώτηση 1 από 4" and (pass and play) "Σειρά έχει: …" as separate lines, never "A · B" strings; on touch screens the answers sit at the bottom (thumb zone); answers as dark pills; on reveal the correct one is green and a wrong pick stays red; reveal shows big "+17 πόντοι" (counts up, CSS only) with the score bar right under it; score bar "Άννα 34 vs Εστία 15" split sky | coral with a ✦ over the "vs".
-- Motion: tapping an answer shakes it and fills it green `#3DD68C` (✓) or red `#FF5C6C` (✗) with ink text; the clock freezes and the reveal follows after `FEEDBACK_MS` (400 ms: a 250 ms shake and fill, then a short hold; time is measured at the tap; timeouts skip it). Then one moment per reveal (correct answer pops, rays fan out, points count up, 300 ms). Nothing else animates on its own.
+- Motion: tapping an answer shakes it and fills it green `#3DD68C` (✓) or red `#FF5C6C` (✗) with ink text; the clock freezes and the reveal follows after `FEEDBACK_MS` (400 ms: a 250 ms shake and fill, then a short hold; time is measured at the tap; timeouts skip it). Then one moment per reveal (correct answer pops, rays fan out, points count up, 300 ms). The pass-and-play handoff card loops a 16-frame sprite of two friends passing the phone (2.4 s, last frame held; a still mid-handoff frame under reduced motion). Nothing else animates on its own.
 - A control's accessible name must match its visible text (WCAG 2.5.3); no hidden punctuation in labels.
 - Landing (`/` with no hash): full-screen poster in a 3:4 frame (portrait: at most 120vw wide, a light side crop, bottom fades into the scrim; landscape shows it whole at full height). The wordmark h1 sits in the space under the poster's Q; Greek tagline, "Παίξε τώρα" link to `#play` and "Πώς παίζεται" sit on a dark scrim at the bottom. `node scripts/landing.mjs` paints the English tagline out of `design/landing-source.png`, saves `design/landing-clean.png`, and writes `src/assets/landing-{540,720,1086}.webp`.
 - Tokens in `src/styles.css`. Accessibility rules below still apply.
@@ -33,7 +33,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 ## Commands
 - `npm run dev`: dev server. `npm run build`: typecheck + production build (with service worker).
 - `npm test`: Vitest (game core + question schema). `npx playwright test`: e2e on all 4 projects (builds and serves on :4173).
-- `npm run lint`: oxlint. `node scripts/icons.mjs`: re-render PWA PNG icons from `public/icon.svg`. `node scripts/landing.mjs`: re-encode the landing poster.
+- `npm run lint`: oxlint. `node scripts/icons.mjs`: re-render PWA PNG icons from `public/icon.svg`. `node scripts/landing.mjs`: re-encode the landing poster. `node scripts/handoff.mjs`: rebuild the handoff sprite strip.
 - E2E hooks: `?seed=N` makes matches deterministic; `.app[data-screen]` names the current screen; question `h1[data-qid]` holds the question id.
 
 ## Build order
@@ -108,7 +108,7 @@ The timer lives in the question component: `performance.now()`, ticks every 100 
 ## Performance budget
 - JS ≤ 100 KB gzip.
 - LCP ≤ 1.5 s on Lighthouse mobile. CLS < 0.05. Lighthouse perf ≥ 95, a11y = 100.
-- Images: only the landing poster (WebP, srcset 540/720/1086, sizes 75vh landscape / 120vw portrait, preloaded with `fetchpriority=high`, precached). Icons stay inline SVG. No network during a match. Only the timer re-renders every 100 ms.
+- Images: only the landing poster and the handoff sprite (`src/assets/handoff.webp`, 172 KB, built by `node scripts/handoff.mjs` from `design/handoff-source.png`). Poster: WebP, srcset 540/720/1086, sizes 75vh landscape / 120vw portrait, preloaded with `fetchpriority=high`, precached). Icons stay inline SVG. No network during a match. Only the timer re-renders every 100 ms.
 - If JS gets tight: Preact + `preact/compat`.
 
 ## Playwright suite

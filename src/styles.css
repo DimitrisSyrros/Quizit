@@ -1237,6 +1237,27 @@ tfoot td {
   background-blend-mode: overlay, normal;
   border: 0;
 }
+/* Two friends passing the phone: 16 frames in one strip (scripts/handoff.mjs), stepped through, the last held.
+   The frames have their own blue (#1662d4) and characters cut at the edges, so they sit in a rounded window.
+   Under reduced motion it stays on a still frame mid-handoff (frame 6). */
+.handoff-anim {
+  width: 100%;
+  aspect-ratio: 378 / 250;
+  border-radius: var(--radius-sm);
+  background: url('./assets/handoff.webp') 0 0 / 1600% 100% no-repeat, #1662d4;
+  background-position-x: calc(5 / 15 * 100%);
+  animation: handoff 2.4s infinite;
+}
+@keyframes handoff {
+  0% {
+    background-position-x: 0%;
+    animation-timing-function: steps(16, jump-none);
+  }
+  70%,
+  100% {
+    background-position-x: 100%;
+  }
+}
 .rules {
   display: flex;
   flex-direction: column;
