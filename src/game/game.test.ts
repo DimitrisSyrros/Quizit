@@ -287,8 +287,10 @@ describe('reducer', () => {
     let wrapped = 0
     for (const [cat, list] of shown) {
       const size = bank.questions.filter((q) => q.category === cat).length
-      // the first full cycle of a category has no repeats
-      expect(new Set(list.slice(0, size)).size).toBe(Math.min(size, list.length))
+      // no repeats before the round where the first cycle ends; that round finishes the cycle
+      const seam = Math.ceil(size / 4) * 4
+      expect(new Set(list.slice(0, seam - 4)).size).toBe(Math.min(seam - 4, list.length))
+      if (list.length >= seam) expect(new Set(list.slice(0, seam)).size).toBe(size)
       if (list.length > size) wrapped++
     }
     expect(wrapped).toBeGreaterThan(0)

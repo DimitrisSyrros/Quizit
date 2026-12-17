@@ -38,10 +38,20 @@ describe('daily quiz', () => {
     }
   })
 
-  it('shows every question once before any repeats', () => {
-    const days = bank.questions.length / DAILY_COUNT // 440 for 2,200 questions
-    const ids = Array.from({ length: days }, (_, d) => dailyQuiz(bank, d).map((q) => q.id)).flat()
-    expect(new Set(ids).size).toBe(bank.questions.length)
+  it('shows every question of a category once before any of them repeats', () => {
+    const cat = new Map(bank.questions.map((q) => [q.id, q.category]))
+    const sizes = new Map<string, number>()
+    for (const q of bank.questions) sizes.set(q.category, (sizes.get(q.category) ?? 0) + 1)
+    // categories come up equally often, so the biggest one takes the longest to go round
+    const days = Math.ceil((Math.max(...sizes.values()) * sizes.size) / DAILY_COUNT)
+    const shown = new Map<string, string[]>()
+    for (let d = 0; d < days; d++)
+      for (const q of dailyQuiz(bank, d)) shown.set(cat.get(q.id)!, [...(shown.get(cat.get(q.id)!) ?? []), q.id])
+    for (const [c, list] of shown) {
+      const size = sizes.get(c)!
+      expect(list.length).toBeGreaterThanOrEqual(size)
+      expect(new Set(list.slice(0, size)).size).toBe(size)
+    }
   })
 })
 

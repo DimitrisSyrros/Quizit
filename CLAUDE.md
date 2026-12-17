@@ -25,7 +25,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Vite + React 19 + TypeScript (`react-ts` template). One route, with screens driven by game state. Views: landing (no hash), `#play`, `#guidelines`, `#daily`.
 - `useReducer`. No UI kit, no state library. Plain CSS with custom properties.
 - `vite-plugin-pwa` (generateSW, autoUpdate): precache the shell and questions. The app must work offline.
-- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~140 KB gzip for 2,200 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
+- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~162 KB gzip for 2,604 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
 - System font stack (no web fonts), heavy weights for the bold look.
 - `localStorage` only for settings, names, stats and question history, always in try/catch. The game must run without it.
 - Tests: Vitest (game core), Playwright + `@axe-core/playwright` (e2e).
@@ -38,7 +38,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 
 ## Build order
 1. `src/game/`: pure TS reducer, scoring, mulberry32 seeded PRNG, bot, no-repeat question draw. Vitest tests green first.
-2. `src/data/questions.json`: 11 categories × 200 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`, and every former difficulty-1 question) are never reused.
+2. `src/data/questions.json`: 11 categories × 233–242 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`, and every former difficulty-1 id: the easy ones kept were re-added under new ids such as `gen-260`) are never reused.
 3. Screens: home, pick, handoff, question, reveal, round, final. Focus moves to each screen's h1.
 4. Bot "has answered" line, handoff card, hidden mid-round scores.
 5. Brand styling (see Style) + dark theme.
@@ -54,7 +54,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Score: correct = `10 + round(10 × (1 − ms/limit))` (max 20). Wrong or timeout = 0. Untimed: correct = 15 flat.
 - Highest total after 16 questions wins. Equal totals are a draw.
 - Question: `{ id, category, prompt, answers[4], difficulty: 1|2|3 }`, correct answer stored first, shuffled at runtime. Prompts ≤ ~90 chars. Fact-check every one. IDs are stable and never reused.
-- No easy questions: the bank is medium (2) and hard (3) only. Nothing a child knows ("How many minutes in an hour?", capitals like Rome or Paris); every question should feel like trivia. Difficulty 1 stays in the type and the bot shift but is not used.
+- Easy questions (1) are allowed but must still feel like trivia: nothing a child knows ("How many minutes in an hour?", "How many players on a football team?"). About 400 easy, 1,960 medium (2), 240 hard (3).
 
 ## No repeats until all are seen (shuffle bag)
 - Each category keeps a bag of the question IDs this device hasn't shown yet. `PICK` draws 4 at random (seeded PRNG) from the bag and marks them seen. Pass-and-play partners get the same 4.
@@ -63,10 +63,10 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - History `{ [categoryId]: seenIds[] }` is stored per device in localStorage (try/catch, session-only fallback), shared by both players and by bot matches. Save it at each `PICK`.
 - Pure core: `START` takes `history`, and the state carries the updated history. The reducer never touches storage.
 - New IDs start unseen. Unknown IDs are dropped when the history loads.
-- UI: pick options show "195 of 200 new". Home shows "23 of 2200 questions played" and a "Reset question history" button with an in-page confirm (no `confirm()`).
+- UI: pick options show "195 of 200 new". Home shows "23 of 2604 questions played" and a "Reset question history" button with an in-page confirm (no `confirm()`).
 
 ## Daily quiz (`#daily`)
-- 5 questions from 5 different categories, the same for everyone on a local calendar day, with no server: `src/game/daily.ts` walks a fixed seeded cycle of categories and a fixed seeded order of each category's ids (sorted by id first), 5 slots a day from day 0 = 1 January 2026. No repeats until a category has been fully shown (440 days at 200 each). Ignores category settings and match history.
+- 5 questions from 5 different categories, the same for everyone on a local calendar day, with no server: `src/game/daily.ts` walks a fixed seeded cycle of categories and a fixed seeded order of each category's ids (sorted by id first), 5 slots a day from day 0 = 1 January 2026. No repeats until a category has been fully shown (about 512 days for a 233-question category). Ignores category settings and match history.
 - Uses the player's timer setting, the same tap feedback, keys 1–4 and the shared reveal answers. Progress saves after each answer (`quizit:daily`), so a reload resumes; once finished, `#daily` shows the result until tomorrow.
 - Result: "3 από 5 σωστές" with 5 ✓/✗ squares, a verdict, stats (days played, average, streak, best streak, a 0–5 spread of right answers per day).
 - Share: copy (and `navigator.share` where available) a message with only the score: "Quizit · Ερωτήσεις της ημέρας #351", 🟩🟥 squares, "3/5" and a `#daily` link. Never the questions or answers.
@@ -127,11 +127,11 @@ The timer lives in the question component: `performance.now()`, ticks every 100 
 - `a11y.spec.ts`: axe has no violations on every screen in light and dark. One h1 per screen, targets ≥ 44 px.
 - `layout.spec.ts`: no horizontal scroll at 320 px on any screen. Reduced motion means 0 s transitions.
 - `pwa.spec.ts`: manifest valid, service worker registers, a full match plays offline after the first load.
-- `no-repeat.spec.ts`: across several matches and a reload, no question repeats (200 per category). Pass-and-play partners get the same 4. Reset makes all 2,200 new again.
+- `no-repeat.spec.ts`: across several matches and a reload, no question repeats (233–242 per category). Pass-and-play partners get the same 4. Reset makes every question new again.
 - `categories.spec.ts`: removed categories never come up, the pool can't drop below 8, the choice survives a reload, "select all" restores it.
 - `daily.spec.ts` (`page.clock`): the day's 5 ids match `dailyQuiz`, 5 categories, the share text holds no question or answer text and copies, a reload resumes and then locks, the next day brings new questions and the streak.
 - `persist.spec.ts`: names, settings and stats survive a reload. The game runs when storage throws.
-- `game.test.ts` (Vitest): bot accuracy within 2 points over 20,000 draws per level, scoring formula, deterministic replay, out-of-turn actions ignored, question schema (at least 100 per category), no repeat within a category's first full cycle over 200 matches. No-repeat draw: a 10-question fixture covers the refill seam, each cycle covers every question once before any repeats, and over 10,000 seeds each question is drawn first within ±10% of an even share.
+- `game.test.ts` (Vitest): bot accuracy within 2 points over 20,000 draws per level, scoring formula, deterministic replay, out-of-turn actions ignored, question schema (at least 100 per category), no repeat within a category's first full cycle over 200 matches (the round that crosses the seam may mix in the next cycle). No-repeat draw: a 10-question fixture covers the refill seam, each cycle covers every question once before any repeats, and over 10,000 seeds each question is drawn first within ±10% of an even share.
 
 ## Done means
 - `npm test` and `npx playwright test` pass on all projects with no retries.

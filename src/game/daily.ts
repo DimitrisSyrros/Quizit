@@ -8,7 +8,7 @@ import type { QuestionBank, RoundQuestion } from './types'
  * shuffled cycle. Day d takes slots 5d … 5d+4 of an endless walk round that cycle: slot s is
  * category cycle[s mod C], its (⌊s / C⌋ mod size)-th question. Five consecutive slots are five
  * different categories (5 < C), every category drains at the same rate, and a category's
- * questions only come back after all of them have been shown (200 questions: 440 days).
+ * questions only come back after all of them have been shown (233 questions: about 512 days).
  *
  * The order depends only on the bank's ids, so everyone with the same bank gets the same quiz.
  * Adding questions reshuffles that category's order from then on.
