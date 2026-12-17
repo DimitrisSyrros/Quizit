@@ -1,3 +1,4 @@
+import { parseDaily, type DailyRecord } from './game/daily'
 import type { History, Level, Mode, TimerSetting } from './game/types'
 
 /** localStorage with try/catch and an in-memory (session-only) fallback. */
@@ -75,3 +76,6 @@ export { DEFAULT_STATS }
 
 export const loadHistory = (): unknown => read<unknown>('quizit:history', {})
 export const saveHistory = (h: History) => write('quizit:history', h)
+
+export const loadDaily = (): DailyRecord => parseDaily(read<unknown>('quizit:daily', null))
+export const saveDaily = (r: DailyRecord) => write('quizit:daily', r)

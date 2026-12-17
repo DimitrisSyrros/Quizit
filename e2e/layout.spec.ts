@@ -19,6 +19,18 @@ test('no horizontal scroll at 320 px on any screen', async ({ page }) => {
   await expectScreen(page, 'guidelines')
   await noSideScroll(page, 'guidelines')
 
+  await page.goto('/#daily')
+  await page.getByRole('button', { name: t.dailyStart }).click()
+  for (let i = 0; i < 5; i++) {
+    await expectScreen(page, 'daily-question')
+    await noSideScroll(page, 'daily question')
+    await page.locator('button.answer').first().click()
+    await expectScreen(page, 'daily-reveal')
+    await page.locator('main button.btn.primary').click()
+  }
+  await expectScreen(page, 'daily-result')
+  await noSideScroll(page, 'daily result')
+
   await startMatch(page, { mode: 'pass', names: ['Κωνσταντινούπολη', 'Παπαδοπουλάκης'], seed: 8 })
   await playToFinal(page, { onScreen: async (s) => noSideScroll(page, s) })
   await noSideScroll(page, 'final')

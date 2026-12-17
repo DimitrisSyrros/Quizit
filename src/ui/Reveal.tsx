@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
-import { currentQuestion, currentRound, QUESTIONS_PER_ROUND, totals, type MatchState, type QuestionBank } from '../game'
+import { currentQuestion, currentRound, QUESTIONS_PER_ROUND, totals, type MatchState, type Question, type QuestionBank } from '../game'
 import { t } from '../strings'
 import { Heading, Rays, Scoreline } from './common'
 
@@ -60,29 +60,53 @@ export function Reveal({ bank, state, onNext, announce }: Props) {
         />
       )}
       <p className="q-line">{q.prompt}</p>
-      <ol className="answers revealed">
-        {rq.order.map((orig) => {
-          const isCorrect = orig === 0
-          const isMine = mine.pick === orig
-          const isBot = bot?.pick === orig
-          return (
-            <li key={orig} className={`card answer${isCorrect ? ' is-correct' : ''}${isMine && !isCorrect ? ' is-wrong' : ''}`}>
-              <span className="mark" aria-hidden="true">
-                {isCorrect ? '✓' : isMine ? '✗' : ''}
-              </span>
-              <span className="answer-text">{q.answers[orig]}</span>
-              <span className="tags">
-                {isCorrect && <span className="tag">{t.correctAnswer}</span>}
-                {isMine && <span className="tag">{t.yourAnswer}</span>}
-                {isBot && <span className="tag">{t.botAnswer(state.names[1])}</span>}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
+      <RevealedAnswers
+        question={q}
+        order={rq.order}
+        mine={mine.pick}
+        tagFor={(orig) => (bot?.pick === orig ? t.botAnswer(state.names[1]) : null)}
+      />
       <button type="button" className="btn primary big wide" onClick={onNext}>
         {nextLabel}
       </button>
     </main>
+  )
+}
+
+/** The four answers after answering: the correct one green, a wrong pick red, each with text tags (WCAG 1.4.1). */
+export function RevealedAnswers({
+  question: q,
+  order,
+  mine,
+  tagFor,
+}: {
+  question: Question
+  order: number[]
+  /** Original index of the player's pick, or null on timeout. */
+  mine: number | null
+  /** An extra tag for an answer (the bot's pick). */
+  tagFor?: (orig: number) => string | null
+}) {
+  return (
+    <ol className="answers revealed">
+      {order.map((orig) => {
+        const isCorrect = orig === 0
+        const isMine = mine === orig
+        const extra = tagFor?.(orig)
+        return (
+          <li key={orig} className={`card answer${isCorrect ? ' is-correct' : ''}${isMine && !isCorrect ? ' is-wrong' : ''}`}>
+            <span className="mark" aria-hidden="true">
+              {isCorrect ? '✓' : isMine ? '✗' : ''}
+            </span>
+            <span className="answer-text">{q.answers[orig]}</span>
+            <span className="tags">
+              {isCorrect && <span className="tag">{t.correctAnswer}</span>}
+              {isMine && <span className="tag">{t.yourAnswer}</span>}
+              {extra && <span className="tag">{extra}</span>}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

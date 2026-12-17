@@ -22,7 +22,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Tokens in `src/styles.css`. Accessibility rules below still apply.
 
 ## Stack
-- Vite + React 19 + TypeScript (`react-ts` template). One route, with screens driven by game state. Views: landing (no hash), `#play`, `#guidelines`.
+- Vite + React 19 + TypeScript (`react-ts` template). One route, with screens driven by game state. Views: landing (no hash), `#play`, `#guidelines`, `#daily`.
 - `useReducer`. No UI kit, no state library. Plain CSS with custom properties.
 - `vite-plugin-pwa` (generateSW, autoUpdate): precache the shell and questions. The app must work offline.
 - Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~130 KB gzip for 2,200 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
@@ -63,6 +63,13 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Pure core: `START` takes `history`, and the state carries the updated history. The reducer never touches storage.
 - New IDs start unseen. Unknown IDs are dropped when the history loads.
 - UI: pick options show "195 of 200 new". Home shows "23 of 2200 questions played" and a "Reset question history" button with an in-page confirm (no `confirm()`).
+
+## Daily quiz (`#daily`)
+- 5 questions from 5 different categories, the same for everyone on a local calendar day, with no server: `src/game/daily.ts` walks a fixed seeded cycle of categories and a fixed seeded order of each category's ids (sorted by id first), 5 slots a day from day 0 = 1 January 2026. No repeats until a category has been fully shown (440 days at 200 each). Ignores category settings and match history.
+- Uses the player's timer setting, the same tap feedback, keys 1–4 and the shared reveal answers. Progress saves after each answer (`quizit:daily`), so a reload resumes; once finished, `#daily` shows the result until tomorrow.
+- Result: "3 από 5 σωστές" with 5 ✓/✗ squares, a verdict, stats (days played, average, streak, best streak, a 0–5 spread of right answers per day).
+- Share: copy (and `navigator.share` where available) a message with only the score: "Quizit · Ερωτήσεις της ημέρας #351", 🟩🟥 squares, "3/5" and a `#daily` link. Never the questions or answers.
+- Home has a card linking to it ("Παίξε τις σημερινές" / today's score).
 
 ## Simulated opponent
 | Level | Name | Base accuracy | Thinking time (18 s clock) |
@@ -121,6 +128,7 @@ The timer lives in the question component: `performance.now()`, ticks every 100 
 - `pwa.spec.ts`: manifest valid, service worker registers, a full match plays offline after the first load.
 - `no-repeat.spec.ts`: across several matches and a reload, no question repeats (200 per category). Pass-and-play partners get the same 4. Reset makes all 2,200 new again.
 - `categories.spec.ts`: removed categories never come up, the pool can't drop below 8, the choice survives a reload, "select all" restores it.
+- `daily.spec.ts` (`page.clock`): the day's 5 ids match `dailyQuiz`, 5 categories, the share text holds no question or answer text and copies, a reload resumes and then locks, the next day brings new questions and the streak.
 - `persist.spec.ts`: names, settings and stats survive a reload. The game runs when storage throws.
 - `game.test.ts` (Vitest): bot accuracy within 2 points over 20,000 draws per level, scoring formula, deterministic replay, out-of-turn actions ignored, question schema (at least 100 per category), no repeat within a category's first full cycle over 200 matches. No-repeat draw: a 10-question fixture covers the refill seam, each cycle covers every question once before any repeats, and over 10,000 seeds each question is drawn first within ±10% of an even share.
 

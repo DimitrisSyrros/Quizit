@@ -1224,6 +1224,126 @@ tfoot td {
   font-variant-numeric: tabular-nums;
 }
 
+/* Daily quiz */
+.daily-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.daily-card p {
+  margin: 0;
+  font-weight: 700;
+}
+/* Five squares: green ✓ / red ✗ with ink, empty ones outlined */
+.daily-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.daily-marks li {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 2px solid var(--sky);
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+.daily-marks .ok {
+  background: var(--right);
+  border-color: var(--right);
+}
+.daily-marks .no {
+  background: var(--wrong);
+  border-color: var(--wrong);
+}
+.daily-result h1 {
+  font-size: clamp(2.2rem, 10vw, 3rem);
+}
+.daily-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.daily-stats h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--paper);
+}
+.daily-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+.daily-numbers dt {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.daily-numbers dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+.daily-dist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.daily-dist li {
+  display: grid;
+  grid-template-columns: 6.5em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.dist-bar i {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--sky);
+}
+.daily-dist .today .dist-bar i {
+  background: var(--marigold);
+}
+.daily-dist .today {
+  color: var(--gold-text);
+}
+.daily-share {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.daily-share .hint,
+.daily-share .note {
+  color: var(--ink-soft);
+  margin: 0;
+}
+.daily-share pre {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .handoff {
   min-height: 75vh;
   justify-content: center;

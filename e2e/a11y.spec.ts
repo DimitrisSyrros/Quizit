@@ -70,3 +70,20 @@ test('pass-and-play handoff', async ({ page }) => {
   await expectScreen(page, 'handoff' as Screen)
   await check(page, 'handoff')
 })
+
+test('every daily-quiz screen', async ({ page }) => {
+  await page.goto('/#daily')
+  await expectScreen(page, 'daily-intro')
+  await check(page, 'daily intro')
+  await page.getByRole('button', { name: t.dailyStart }).click()
+  for (let i = 0; i < 5; i++) {
+    await expectScreen(page, 'daily-question')
+    if (i === 0) await check(page, 'daily question')
+    await page.locator('button.answer').nth(i % 4).click()
+    await expectScreen(page, 'daily-reveal')
+    if (i === 0) await check(page, 'daily reveal')
+    await page.locator('main button.btn.primary').click()
+  }
+  await expectScreen(page, 'daily-result')
+  await check(page, 'daily result')
+})

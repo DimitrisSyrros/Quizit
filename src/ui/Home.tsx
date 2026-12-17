@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BOTS, MIN_CATEGORIES, NAME_MAX, type History, type Level, type QuestionBank, type TimerSetting } from '../game'
+import { BOTS, DAILY_COUNT, MIN_CATEGORIES, NAME_MAX, type History, type Level, type QuestionBank, type TimerSetting } from '../game'
 import type { Settings, Stats } from '../storage'
 import { t } from '../strings'
 import { Heading, Rays } from './common'
@@ -10,6 +10,8 @@ interface Props {
   names: [string, string]
   stats: Stats
   history: History
+  /** Right answers in today's finished daily quiz, or null if not finished. */
+  dailyRight: number | null
   onSettings: (s: Settings) => void
   onNames: (n: [string, string]) => void
   /** Persist names (on blur); typing only updates state. */
@@ -27,6 +29,7 @@ export function Home({
   names,
   stats,
   history,
+  dailyRight,
   onSettings,
   onNames,
   onNamesCommit,
@@ -61,6 +64,14 @@ export function Home({
         </Heading>
         <p className="lede">{t.tagline}</p>
       </header>
+
+      <section className="card daily-card" aria-labelledby="daily-h">
+        <h2 id="daily-h">{t.dailyTitle}</h2>
+        <p data-testid="daily-home">{dailyRight === null ? t.dailyHomeTodo : t.dailyHomeDone(dailyRight, DAILY_COUNT)}</p>
+        <a className="btn wide" href="#daily">
+          {dailyRight === null ? t.dailyPlay : t.dailySeeResult}
+        </a>
+      </section>
 
       <form
         className="stack"

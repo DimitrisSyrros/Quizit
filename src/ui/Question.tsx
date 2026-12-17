@@ -1,11 +1,13 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   currentQuestion,
   currentRound,
   pendingBotAnswer,
   QUESTIONS_PER_ROUND,
   type MatchState,
+  type Question as QuestionT,
   type QuestionBank,
+  type TimerSetting,
 } from '../game'
 import { t } from '../strings'
 import { Heading } from './common'
@@ -18,7 +20,7 @@ interface Props {
   announce: (msg: string) => void
 }
 
-interface Meta {
+export interface Meta {
   category: string
   counter: string
   /** Pass and play: whose turn it is. */
@@ -118,18 +120,49 @@ function BotLine({ name, ms }: { name: string; ms: number }) {
 export function Question({ bank, state, onAnswer, announce }: Props) {
   const q = currentQuestion(bank, state)
   const rq = currentRound(state).questions[state.qIndex]
-  const category = bank.categories.find((c) => c.id === q.category)?.name ?? q.category
-  const limitMs = state.timer * 1000
+  const bot = state.mode === 'bot' ? pendingBotAnswer(bank, state) : null
+  return (
+    <AskQuestion
+      question={q}
+      order={rq.order}
+      timer={state.timer}
+      meta={{
+        category: bank.categories.find((c) => c.id === q.category)?.name ?? q.category,
+        counter: t.questionOf(state.qIndex + 1, QUESTIONS_PER_ROUND),
+        turn: state.mode === 'pass' ? state.names[state.turn] : null,
+      }}
+      extra={bot && <BotLine name={state.names[1]} ms={bot.ms} />}
+      onAnswer={onAnswer}
+      announce={announce}
+    />
+  )
+}
+
+/** The question screen itself: clock, prompt and the four answers. Matches and the daily quiz share it. */
+export function AskQuestion({
+  question: q,
+  order,
+  timer,
+  meta,
+  extra,
+  onAnswer,
+  announce,
+}: {
+  question: QuestionT
+  /** order[displayPos] = original answer index (0 is correct). */
+  order: number[]
+  timer: TimerSetting
+  meta: Meta
+  extra?: ReactNode
+  /** `choice` is the display position, or null on timeout. */
+  onAnswer: (choice: number | null, ms: number) => void
+  announce: (msg: string) => void
+}) {
+  const limitMs = timer * 1000
   const [start] = useState(() => performance.now())
   const answeredRef = useRef(false)
   /** The tapped answer, shown green or red while it shakes, before the reveal screen. */
   const [picked, setPicked] = useState<{ pos: number; ok: boolean } | null>(null)
-  const meta: Meta = {
-    category,
-    counter: t.questionOf(state.qIndex + 1, QUESTIONS_PER_ROUND),
-    turn: state.mode === 'pass' ? state.names[state.turn] : null,
-  }
-  const bot = state.mode === 'bot' ? pendingBotAnswer(bank, state) : null
 
   const answer = useCallback(
     (choice: number | null) => {
@@ -140,10 +173,10 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
         return
       }
       const ms = Math.round(performance.now() - start)
-      setPicked({ pos: choice, ok: rq.order[choice] === 0 })
+      setPicked({ pos: choice, ok: order[choice] === 0 })
       setTimeout(() => onAnswer(choice, ms), FEEDBACK_MS)
     },
-    [limitMs, onAnswer, start, rq],
+    [limitMs, onAnswer, start, order],
   )
   const onTimeout = useCallback(() => answer(null), [answer])
 
@@ -162,7 +195,7 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
 
   return (
     <main className="screen question">
-      {state.timer !== 0 ? (
+      {timer !== 0 ? (
         <Timer limitMs={limitMs} start={start} stopped={picked !== null} onTimeout={onTimeout} announce={announce} {...meta} />
       ) : (
         <div className="qtop">
@@ -178,9 +211,9 @@ export function Question({ bank, state, onAnswer, announce }: Props) {
       <div className="card page">
         <Heading data-qid={q.id}>{q.prompt}</Heading>
       </div>
-      {bot && <BotLine name={state.names[1]} ms={bot.ms} />}
+      {extra}
       <ol className="answers">
-        {rq.order.map((orig, pos) => {
+        {order.map((orig, pos) => {
           const mine = picked?.pos === pos
           const state = mine ? (picked.ok ? ' picked ok' : ' picked wrong') : ''
           return (

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   createReducer,
+  dayNumber,
+  DAILY_COUNT,
+  todayMarks,
+  type DailyRecord,
   initialState,
   outcome,
   sanitizeHistory,
@@ -10,16 +14,19 @@ import {
   type State,
 } from './game'
 import {
+  loadDaily,
   loadHistory,
   loadNames,
   loadSettings,
   loadStats,
+  saveDaily,
   saveHistory,
   saveNames,
   saveSettings,
   saveStats,
   type Settings,
 } from './storage'
+import { Daily } from './ui/Daily'
 import { Final } from './ui/Final'
 import { Guidelines } from './ui/Guidelines'
 import { Handoff } from './ui/Handoff'
@@ -55,28 +62,43 @@ function randomSeed(): number {
   }
 }
 
-type View = 'landing' | 'play' | 'guidelines'
-/** No hash (a fresh open) shows the landing poster; `#play` is the game. */
-function useView(): View {
-  const get = (): View =>
-    location.hash === '#guidelines' ? 'guidelines' : location.hash === '#play' ? 'play' : 'landing'
-  const [view, setView] = useState(get)
+type View = 'landing' | 'play' | 'guidelines' | 'daily'
+const getView = (): View =>
+  location.hash === '#guidelines'
+    ? 'guidelines'
+    : location.hash === '#play'
+      ? 'play'
+      : location.hash === '#daily'
+        ? 'daily'
+        : 'landing'
+
+/**
+ * No hash (a fresh open) shows the landing poster; `#play` is the game, `#daily` the daily quiz.
+ * The calendar day is read when a view opens, so a daily quiz never changes under the player at midnight.
+ */
+function useView(): { view: View; today: number } {
+  const [v, setV] = useState(() => ({ view: getView(), today: dayNumber(new Date()) }))
   useEffect(() => {
-    const on = () => setView(get())
+    const on = () => setV({ view: getView(), today: dayNumber(new Date()) })
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return view
+  return v
 }
 
 export default function App({ bank }: { bank: QuestionBank }) {
-  const view = useView()
+  const { view, today } = useView()
   const reducer = useMemo(() => makeReducer(bank), [bank])
   const [state, dispatch] = useReducer(reducer, undefined, () => initialState(sanitizeHistory(loadHistory(), bank)))
   const history = state.history
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [names, setNames] = useState<[string, string]>(loadNames)
   const [stats, setStats] = useState(loadStats)
+  const [daily, setDaily] = useState<DailyRecord>(loadDaily)
+  const onDailyRecord = useCallback((r: DailyRecord) => {
+    setDaily(r)
+    saveDaily(r)
+  }, [])
   const matchCount = useRef(0)
   const recorded = useRef(-1)
 
@@ -140,6 +162,27 @@ export default function App({ bank }: { bank: QuestionBank }) {
       </div>
     )
 
+  const liveRegion = (
+    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">
+      {live}
+    </div>
+  )
+  if (view === 'daily')
+    return (
+      <>
+        <Daily
+          key={today}
+          bank={bank}
+          today={today}
+          timer={settings.timer}
+          record={daily}
+          onRecord={onDailyRecord}
+          announce={announce}
+        />
+        {liveRegion}
+      </>
+    )
+
   let screen
   let key: string = state.screen
   if (state.screen === 'home') {
@@ -150,6 +193,10 @@ export default function App({ bank }: { bank: QuestionBank }) {
         names={names}
         stats={stats}
         history={history}
+        dailyRight={(() => {
+          const m = todayMarks(daily, today)
+          return m.length === DAILY_COUNT ? m.filter(Boolean).length : null
+        })()}
         onSettings={(s) => {
           setSettings(s)
           saveSettings(s)
@@ -190,9 +237,7 @@ export default function App({ bank }: { bank: QuestionBank }) {
       <div key={key} className="app" data-screen={state.screen}>
         {screen}
       </div>
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="live">
-        {live}
-      </div>
+      {liveRegion}
     </>
   )
 }

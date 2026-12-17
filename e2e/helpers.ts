@@ -13,7 +13,20 @@ export const bank = data as {
 export const byId = new Map(bank.questions.map((q) => [q.id, q]))
 export const TOTAL = bank.questions.length
 
-export type Screen = 'landing' | 'home' | 'pick' | 'handoff' | 'question' | 'reveal' | 'round' | 'final' | 'guidelines'
+export type Screen =
+  | 'landing'
+  | 'home'
+  | 'pick'
+  | 'handoff'
+  | 'question'
+  | 'reveal'
+  | 'round'
+  | 'final'
+  | 'guidelines'
+  | 'daily-intro'
+  | 'daily-question'
+  | 'daily-reveal'
+  | 'daily-result'
 
 export interface StartOpts {
   mode?: 'bot' | 'pass'
