@@ -48,7 +48,7 @@ test('pick covers and home show how many questions are new; reset makes all new'
 
 test('a partly played category shows fewer new', async ({ page }) => {
   await gotoHome(page)
-  await page.evaluate(() => localStorage.setItem('quizit:history', JSON.stringify({ general: ['gen-001', 'gen-002', 'gen-003', 'unknown-id'], geography: ['geo-001'] })))
+  await page.evaluate(() => localStorage.setItem('quizit:history', JSON.stringify({ general: ['gen-002', 'gen-004', 'gen-007', 'unknown-id'], geography: ['geo-001'] })))
   await page.reload()
   await expect(page.getByTestId('played')).toHaveText(t.played(4, TOTAL))
 })

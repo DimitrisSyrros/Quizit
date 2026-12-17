@@ -189,8 +189,8 @@ describe('no-repeat draw', () => {
   })
 
   it('sanitizes unknown ids and categories', () => {
-    const h = sanitizeHistory({ general: ['gen-001', 'nope', 'gen-001', 5], bogus: ['x'] }, bank)
-    expect(h).toEqual({ general: ['gen-001'] })
+    const h = sanitizeHistory({ general: ['gen-002', 'nope', 'gen-002', 5], bogus: ['x'] }, bank)
+    expect(h).toEqual({ general: ['gen-002'] })
     expect(sanitizeHistory('garbage', bank)).toEqual({})
   })
 })

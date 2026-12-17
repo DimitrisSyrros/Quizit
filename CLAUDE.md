@@ -25,7 +25,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Vite + React 19 + TypeScript (`react-ts` template). One route, with screens driven by game state. Views: landing (no hash), `#play`, `#guidelines`, `#daily`.
 - `useReducer`. No UI kit, no state library. Plain CSS with custom properties.
 - `vite-plugin-pwa` (generateSW, autoUpdate): precache the shell and questions. The app must work offline.
-- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~130 KB gzip for 2,200 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
+- Questions are not bundled into JS: the app imports `questions.json?url` (hashed asset, precached; ~140 KB gzip for 2,200 questions) and fetches it via `src/data/loadBank.ts`. `main.tsx` paints the landing poster without the bank and starts the fetch on window `load` (or as soon as the player leaves the landing), so the poster and questions don't compete for bandwidth; other views fetch at once. `src/data/bank.ts` (bundled import) is for unit tests only.
 - System font stack (no web fonts), heavy weights for the bold look.
 - `localStorage` only for settings, names, stats and question history, always in try/catch. The game must run without it.
 - Tests: Vitest (game core), Playwright + `@axe-core/playwright` (e2e).
@@ -38,7 +38,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 
 ## Build order
 1. `src/game/`: pure TS reducer, scoring, mulberry32 seeded PRNG, bot, no-repeat question draw. Vitest tests green first.
-2. `src/data/questions.json`: 11 categories × 200 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`) are never reused.
+2. `src/data/questions.json`: 11 categories × 200 questions (incl. Pop music, Classical music, TV: American + Greek shows, and Cinema), schema-checked in a unit test. Retired ids (`mus-*`, `tvs-006`, and every former difficulty-1 question) are never reused.
 3. Screens: home, pick, handoff, question, reveal, round, final. Focus moves to each screen's h1.
 4. Bot "has answered" line, handoff card, hidden mid-round scores.
 5. Brand styling (see Style) + dark theme.
@@ -54,6 +54,7 @@ Head-to-head trivia game. React PWA, **no backend**. Version 1 plays on one devi
 - Score: correct = `10 + round(10 × (1 − ms/limit))` (max 20). Wrong or timeout = 0. Untimed: correct = 15 flat.
 - Highest total after 16 questions wins. Equal totals are a draw.
 - Question: `{ id, category, prompt, answers[4], difficulty: 1|2|3 }`, correct answer stored first, shuffled at runtime. Prompts ≤ ~90 chars. Fact-check every one. IDs are stable and never reused.
+- No easy questions: the bank is medium (2) and hard (3) only. Nothing a child knows ("How many minutes in an hour?", capitals like Rome or Paris); every question should feel like trivia. Difficulty 1 stays in the type and the bot shift but is not used.
 
 ## No repeats until all are seen (shuffle bag)
 - Each category keeps a bag of the question IDs this device hasn't shown yet. `PICK` draws 4 at random (seeded PRNG) from the bag and marks them seen. Pass-and-play partners get the same 4.
